@@ -642,8 +642,8 @@ export default class PatchView extends Events
                 if (op.portsIn[i].uiAttribs.display == "file")
                     op.portsIn[i].set(filename);
 
-            // op.refreshParams();
-            // this.centerSelectOp(op.opId);
+            op.refreshParams();
+            this.centerSelectOp(op.opId);
 
             this.gotoOp(op.opId, {});
         });
