@@ -608,6 +608,8 @@ export default class OpSelect
      */
     show(options, linkOp, linkPort, link)
     {
+        this.displayBoxIndex = 0;
+
         if (gui.getRestriction() < Gui.RESTRICT_MODE_FULL) return;
         const perf = gui.uiProfiler.start("opselect.show");
 
