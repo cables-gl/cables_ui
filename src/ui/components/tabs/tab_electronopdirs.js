@@ -170,6 +170,8 @@ export default class ElectronOpDirs
                 if (gui.opDocs)
                 {
                     gui.opDocs.addOpDocs(_data.opDocs);
+                    if (_data.extensions) gui.opDocs._extensions = _data.extensions;
+                    if (_data.teamNamespaces) gui.opDocs._teamnamespaces = _data.teamNamespaces;
                 }
                 gui.opSelect().reload();
             }
