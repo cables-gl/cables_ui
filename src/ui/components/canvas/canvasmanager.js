@@ -299,8 +299,6 @@ export default class CanvasManager
 
         let nBody = nDocument.body;
 
-        gui.corePatch().emitEvent("windowChanged", this.subWindow);
-
         const style = document.createElement("style");
         style.innerHTML = "body{padding:0;margin:0;background-color:black;overflow:hidden;color:#aaa;font-family:arial;}" +
             "#glcanvas{position:absolute;}" +
@@ -336,6 +334,7 @@ export default class CanvasManager
         {
             nBody.appendChild(document.body.getElementsByClassName("cablesEle")[0]);
         }
+        gui.corePatch().emitEvent("windowChanged", this.subWindow);
 
         this.subWindow.addEventListener("resize", () =>
         {
@@ -357,6 +356,7 @@ export default class CanvasManager
             // for (let i = 0; i < ncablesEles.length; i++)
 
             gui.corePatch().cgl.updateSize();
+            gui.corePatch().emitEvent("windowChanged", window);
             this.#canvasMode = this.CANVASMODE_NORMAL;
             gui.setLayout();
         });
