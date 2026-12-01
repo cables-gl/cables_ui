@@ -15,6 +15,7 @@ export default class StandaloneExport
         this._tab.html(getHandleBarHtml("tab_standaloneexport", {}));
         this._tab.contentEle.querySelector("#exportHtml").addEventListener("click", () => { CmdPatch.export("html"); });
         this._tab.contentEle.querySelector("#exportPatch").addEventListener("click", () => { CmdPatch.export("patch"); });
+        this._tab.contentEle.querySelector("#exportBuildablePatch").addEventListener("click", () => { CmdPatch.export("patch_buildable"); });
 
         editorSession.rememberOpenEditor(StandaloneExport.TABSESSION_NAME, StandaloneExport.TABSESSION_NAME, {}, true);
         this._tab.on(Tab.EVENT_CLOSE, () => { editorSession.remove(StandaloneExport.TABSESSION_NAME, StandaloneExport.TABSESSION_NAME); });

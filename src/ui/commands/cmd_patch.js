@@ -912,7 +912,7 @@ class CmdPatch
     }
 
     /**
-     * @param {"html"|"patch"} [exportType] (used in electron)
+     * @param {"html"|"patch"|"patch_buildable"} [exportType] (used in electron)
      */
     static export(exportType)
     {

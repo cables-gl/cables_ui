@@ -10,7 +10,7 @@ export default class Exporter
 
     /**
      * @param {any} project
-     * @param {"html"|"patch"} [exportType] (used in electron)
+     * @param {"html"|"patch"|"patch_buildable"} [exportType] (used in electron)
      */
     constructor(project, exportType)
     {
