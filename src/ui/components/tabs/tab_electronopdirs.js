@@ -63,7 +63,7 @@ export default class ElectronOpDirs
                             if (!dirErr)
                             {
                                 this.show();
-                                this._loadOpsInDirs();
+                                gui.serverOps.loadOpsInDirs();
                             }
                             else
                             {
@@ -110,7 +110,7 @@ export default class ElectronOpDirs
                                             this._log.info(orderErr.msg);
                                         }
                                         this.show();
-                                        this._loadOpsInDirs();
+                                        gui.serverOps.loadOpsInDirs();
                                     });
                                 }
                             }
@@ -136,7 +136,7 @@ export default class ElectronOpDirs
                                 platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_REMOVE_OPDIR, dir, () =>
                                 {
                                     this.show();
-                                    this._loadOpsInDirs();
+                                    gui.serverOps.loadOpsInDirs();
                                 });
                             }
                         });
@@ -150,30 +150,9 @@ export default class ElectronOpDirs
                     new ModalOpMove(dataset.opname, dataset.opid, dataset.dir, opDirs, () =>
                     {
                         this.show();
-                        this._loadOpsInDirs();
+                        gui.serverOps.loadOpsInDirs();
                     });
                 });
-            }
-        });
-    }
-
-    _loadOpsInDirs()
-    {
-        platform.talkerAPI.send(TalkerAPI.CMD_GET_ALL_OPDOCS, { "projectId": gui.patchId }, (_err, _data) =>
-        {
-            if (_err)
-            {
-                this._log.error("preloading error", _err);
-            }
-            else
-            {
-                if (gui.opDocs)
-                {
-                    gui.opDocs.addOpDocs(_data.opDocs);
-                    if (_data.extensions) gui.opDocs.setExtensions(_data.extensions);
-                    if (_data.teamNamespaces) gui.opDocs.setTeamNamespaces(_data.teamNamespaces);
-                }
-                gui.opSelect().reload();
             }
         });
     }

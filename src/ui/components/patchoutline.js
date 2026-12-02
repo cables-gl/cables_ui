@@ -258,15 +258,6 @@ export default class PatchOutline extends Events
             }
         });
 
-        if (item.subPatchVer == "2" && item.blueprintVer != 2)
-            items.push({
-                "title": "Create op from subpatch",
-                "func": function ()
-                {
-                    subPatchOpUtil.createSubpatchOp(item.subPatchId);
-                }
-            });
-
         if (item.blueprintVer == 2)
         {
             items.push({

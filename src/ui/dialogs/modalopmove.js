@@ -50,10 +50,16 @@ export class ModalOpMove
                 "callback": (close) =>
                 {
                     const targetDir = this.#selectEle.value;
-                    if (targetDir === this.#currentDir) return;
-                    close();
+                    if (targetDir === this.#currentDir)
+                    {
+                        close();
+                        return;
+                    }
+                    const jobId = "moveop_" + opName;
+                    gui.jobs().start({ "id": jobId });
                     gui.serverOps.rename(this.#opName, this.#opName, (err) =>
                     {
+                        gui.jobs().finish(jobId);
                         if (err)
                         {
                             new ModalDialog({ "warning": true, "title": "Could not move op", "text": err });
@@ -61,6 +67,7 @@ export class ModalOpMove
                         else
                         {
                             if (this.#callback) this.#callback(targetDir);
+                            close();
                         }
                     }, targetDir, this.#opId);
                 }

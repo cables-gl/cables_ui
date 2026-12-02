@@ -2303,6 +2303,28 @@ export default class ServerOps
         }
     }
 
+    loadOpsInDirs(cb = null)
+    {
+        platform.talkerAPI.send(TalkerAPI.CMD_GET_ALL_OPDOCS, { "projectId": gui.patchId }, (_err, _data) =>
+        {
+            if (_err)
+            {
+                this.#log.error("preloading error", _err);
+            }
+            else
+            {
+                if (gui.opDocs)
+                {
+                    gui.opDocs.addOpDocs(_data.opDocs);
+                    if (_data.extensions) gui.opDocs.setExtensions(_data.extensions);
+                    if (_data.teamNamespaces) gui.opDocs.setTeamNamespaces(_data.teamNamespaces);
+                }
+                gui.opSelect().reload();
+                if (cb) cb();
+            }
+        });
+    }
+
     /**
      * @param {import("cables-shared-client").ApiError} err
      */
