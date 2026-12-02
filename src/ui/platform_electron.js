@@ -144,12 +144,13 @@ export default class PlatformElectron extends Platform
 
     /**
      * @param {string} projectId
-     * @param {"html"|"patch"} [exportType] (used in electron)
+     * @param {"html"|"patch"|"patch_buildable"} [exportType] (used in electron)
      */
     exportPatch(projectId, exportType = "html")
     {
         let talkerCommand = TalkerAPI.CMD_ELECTRON_EXPORT_PATCH_HTML;
         if (exportType === "patch") talkerCommand = TalkerAPI.CMD_ELECTRON_EXPORT_PATCH;
+        if (exportType === "patch_buildable") talkerCommand = TalkerAPI.ELECTRON_EXPORT_PATCH_BUILDABLE;
         gui.jobs().start({ "id": "exportPatch", "title": "export patch", "indicator": "canvas" });
         this.talkerAPI.send(talkerCommand, { "projectId": projectId }, (err, result) =>
         {

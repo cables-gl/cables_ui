@@ -198,9 +198,25 @@ export default class OpDocs
         return this._extensions;
     }
 
+    /**
+     * @param {Object[]} extensions
+     */
+    setExtensions(extensions)
+    {
+        this._extensions = extensions;
+    }
+
     getTeamNamespaces()
     {
         return this._teamnamespaces;
+    }
+
+    /**
+     * @param {Object[]} teamNamespaces
+     */
+    setTeamNamespaces(teamNamespaces)
+    {
+        this._teamnamespaces = teamNamespaces;
     }
 
     /**
