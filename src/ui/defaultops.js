@@ -63,6 +63,8 @@ const defaultOpNames =
 
     "TriggerOnChangedTrue": "Ops.Boolean.TriggerChangedTrue",
 
+    "SgUniform": "Ops.Extension.ShaderGraph.Glsl.UniformFloatVec",
+
     "TriggerNumber": "Ops.Trigger.TriggerNumber",
     "TriggerString": "Ops.Trigger.TriggerString",
     "triggerCounter": "Ops.Trigger.TriggerCounter",
@@ -311,6 +313,14 @@ const defaultOps = {
             "op": defaultOpNames.TriggerOnChangeObject,
             "portIn": "Object",
             "portOut": "Changed"
+        },
+        {
+            "typeFrom": Port.TYPE_NUMBER,
+            "typeTo": Port.TYPE_OBJECT,
+            "typeToSg": true,
+            "op": defaultOpNames.SgUniform,
+            "portIn": "X",
+            "portOut": "value"
         }
 
     ],

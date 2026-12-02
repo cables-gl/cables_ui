@@ -3,6 +3,11 @@ import defaultOps from "../defaultops.js";
 import gluiconfig from "../glpatch/gluiconfig.js";
 import { gui } from "../gui.js";
 
+/**
+ * @param {Port} p1
+ * @param {Port} p2
+ * @param {{ typeFrom: any; typeTo: any; op: string; portIn: string; portOut: string; }} converter
+ */
 export function convertPorts(p1, p2, converter)
 {
     let found = false;
@@ -54,6 +59,8 @@ export function getConverters(p1, p2)
 
         if (p2.type == defaultOps.converterOps[i].typeFrom && p1.type == defaultOps.converterOps[i].typeTo && p1.direction == Port.DIR_IN)
             found = true;
+
+        if (defaultOps.converterOps[i].typeToSg && !p1.attribs.sg)found = false;
 
         if (found)
             converters.push(defaultOps.converterOps[i]);
