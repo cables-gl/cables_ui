@@ -91,7 +91,7 @@ export default class ElectronOpDirs
                         });
                     }
 
-                    if (opDir.type === "user" && dataset.index !== "0")
+                    if ((opDir.type === "user" || opDir.type === "patch") && dataset.index !== "0")
                     {
                         contextItems.push({
                             "title": "Move to top",
