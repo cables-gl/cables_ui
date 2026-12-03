@@ -14,6 +14,7 @@ import { editorSession } from "./elements/tabpanel/editor_session.js";
 import { UserSettings, userSettings } from "./components/usersettings.js";
 import { GuiText } from "./text.js";
 import { CmdUi } from "./commands/cmd_ui.js";
+import AnalyzePatchTab from "./components/tabs/tab_analyze.js";
 
 /**
  * Starts the ui/editor.
@@ -179,6 +180,8 @@ export default function startUi(cfg)
                     const selectedOps = gui.patchView.getSelectedOps();
                     if (selectedOps.length == 1) gui.opParams.show(selectedOps[0]);
                     else gui.patchParamPanel.show();
+
+                    if (gui.serverOps.notFoundOps.length > 0) new AnalyzePatchTab();
 
                     gui.corePatch().loading.on("finishedAll", () =>
                     {

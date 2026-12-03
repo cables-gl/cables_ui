@@ -84,6 +84,7 @@ export default class ServerOps
     #log = new Logger("opsserver");
     #patchId;
     opIdsChangedOnServer = {};
+    notFoundOps = [];
     loaded = false;
     saveOpsInProgress = {};
     libLoader = new LibLoader();
@@ -2391,42 +2392,67 @@ export default class ServerOps
         {
             new ModalOpNotFound(opIdentifier, oldName, apiError, cb);
         }
+        else if (platform.isElectron())
+        {
+            const notFoundOp = this._getNotFoundOpInfo(opIdentifier, oldName, apiError);
+            this.#log.warn(notFoundOp.title + ": " + notFoundOp.text);
+            notFoundOp.reasons.forEach((reason) => { this.#log.warn(reason); });
+            if (notFoundOp.footer) this.#log.warn(notFoundOp.footer);
+            if (!this.notFoundOps.find((m) => { return m.opIdentifier === opIdentifier; })) this.notFoundOps.push(notFoundOp);
+        }
         else
         {
-            let errMsg = "Failed to find op " + (oldName || opIdentifier);
-            let opTexts = [];
-            let footer = "";
-            let title = "Failed to load op";
-            if (apiError && apiError.data)
-            {
-                if (apiError.data.title) title = apiError.data.title;
-                if (apiError.data.footer) footer = apiError.data.footer;
-                if (apiError.data.text) errMsg = apiError.data.text;
-                if (apiError.data.reasons) opTexts = opTexts.concat(apiError.data.reasons);
-                if (apiError.data.ops)
-                {
-                    for (let i = 0; i < apiError.data.ops.length; i++)
-                    {
-                        const op = apiError.data.ops[i];
-                        if (op.env === "electron")
-                        {
-                            opTexts.push(op.opDir);
-                        }
-                        else
-                        {
-                            opTexts.push("Found " + op.name + " on " + op.env);
-                        }
-                    }
-                }
-            }
-            this.#log.error(title + ": " + errMsg);
-            utils.uniqueArray(opTexts).forEach((opText) => { this.#log.error(opText); });
-            if (footer) this.#log.error(footer);
-
+            const notFoundOp = this._getNotFoundOpInfo(opIdentifier, oldName, apiError);
+            this.#log.error(notFoundOp.title + ": " + notFoundOp.text);
+            notFoundOp.reasons.forEach((reason) => { this.#log.error(reason); });
+            if (notFoundOp.footer) this.#log.error(notFoundOp.footer);
         }
 
         gui.patchView.store.opCrashed = true;
         if (cb) cb([]);
+    }
+
+    /**
+     * @param {String} opIdentifier
+     * @param {String} oldName
+     * @param {OpNotFoundApiError} [apiError]
+     */
+    _getNotFoundOpInfo(opIdentifier, oldName, apiError = null)
+    {
+        let errMsg = "Failed to find op " + (oldName || opIdentifier);
+        let opTexts = [];
+        let footer = "";
+        let title = "Failed to load op";
+        if (apiError && apiError.data)
+        {
+            if (apiError.data.title) title = apiError.data.title;
+            if (apiError.data.footer) footer = apiError.data.footer;
+            if (apiError.data.text) errMsg = apiError.data.text;
+            if (apiError.data.reasons) opTexts = opTexts.concat(apiError.data.reasons);
+            if (apiError.data.ops)
+            {
+                for (let i = 0; i < apiError.data.ops.length; i++)
+                {
+                    const op = apiError.data.ops[i];
+                    if (op.env === "electron")
+                    {
+                        opTexts.push(op.opDir);
+                    }
+                    else
+                    {
+                        opTexts.push("Found " + op.name + " on " + op.env);
+                    }
+                }
+            }
+        }
+        return {
+            "opIdentifier": opIdentifier,
+            "name": oldName || apiError?.data?.name || opIdentifier,
+            "title": title,
+            "text": errMsg,
+            "reasons": utils.uniqueArray(opTexts),
+            "footer": footer
+        };
     }
 
     /**

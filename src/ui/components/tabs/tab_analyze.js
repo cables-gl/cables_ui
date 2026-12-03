@@ -5,7 +5,6 @@ import FindTab from "./tab_find.js";
 import { gui } from "../../gui.js";
 import { platform } from "../../platform.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
-import { escapeHTML } from "../../utils/helper.js";
 import { getHandleBarHtml } from "../../utils/handlebars.js";
 
 /**
@@ -85,6 +84,8 @@ export default class AnalyzePatchTab extends Events
 
         }
         templateVars.errors = errors;
+        templateVars.notFoundOps = gui.serverOps.notFoundOps;
+        templateVars.hasOpDirectories = platform.frontendOptions.hasOpDirectories;
 
         const opsCount = {};
         for (let i = 0; i < patch.ops.length; i++)
@@ -133,37 +134,57 @@ export default class AnalyzePatchTab extends Events
         templateVars.assetCount = assetCount;
         templateVars.assetsUnique = Object.keys(assets).length;
 
+        let hasOpTypes = false;
         {
             let arr = FindTab.searchOutDated(gui.corePatch().ops, []);
-            if (arr.length > 0) templateVars.outdatedOps = arr.length;
+            if (arr.length > 0)
+            {
+                templateVars.outdatedOps = arr.length;
+                hasOpTypes = true;
+            }
         }
         {
             let arr = FindTab.searchPatchOps(gui.corePatch().ops, []);
-            if (arr.length > 0) templateVars.patchOps = arr.length;
-
+            if (arr.length > 0)
+            {
+                templateVars.patchOps = arr.length;
+                hasOpTypes = true;
+            }
         }
         {
             let arr = FindTab.searchUserOps(gui.corePatch().ops, []);
-            if (arr.length > 0) templateVars.userOps = arr.length;
+            if (arr.length > 0)
+            {
+                templateVars.userOps = arr.length;
+                hasOpTypes = true;
+            }
         }
         {
             let arr = FindTab.searchTeamOps(gui.corePatch().ops, []);
-            if (arr.length > 0) templateVars.teamOps = arr.length;
-
+            if (arr.length > 0)
+            {
+                templateVars.teamOps = arr.length;
+                hasOpTypes = true;
+            }
         }
         {
             let arr = FindTab.searchExtensionOps(gui.corePatch().ops, []);
-            if (arr.length > 0) templateVars.extensionOps = arr.length;
+            if (arr.length > 0)
+            {
+                templateVars.extensionOps = arr.length;
+                hasOpTypes = true;
+            }
         }
         {
             let numHidden = 0;
             for (let i = 0; i < patch.ops.length; i++)
             {
-                if (patch.ops[i].uiAttribs.hidden)
-                    numHidden++;
+                if (patch.ops[i].uiAttribs.hidden) numHidden++;
             }
             templateVars.hiddenOps = numHidden;
+            if (numHidden) hasOpTypes = true;
         }
+        templateVars.hasOpTypes = hasOpTypes;
 
         templateVars.variables = Object.keys(CABLES.patch.getVars()).length;
 
