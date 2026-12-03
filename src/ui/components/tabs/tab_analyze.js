@@ -6,6 +6,7 @@ import { gui } from "../../gui.js";
 import { platform } from "../../platform.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
 import { escapeHTML } from "../../utils/helper.js";
+import { getHandleBarHtml } from "../../utils/handlebars.js";
 
 /**
  * tab panel analyze patch shows information and statistics about the current patch
@@ -53,45 +54,37 @@ export default class AnalyzePatchTab extends Events
 
     _checkPortTypes(ports)
     {
-        let report = "";
+        let reports = [];
         for (let i = 0; i < ports.length; i++)
         {
             const port = ports[i];
             if (port.type == Port.TYPE_NUMBER && typeof port.get() == "string")
             {
+                reports.push({
+                    "opId": port.op.id,
+                    "opName": port.op.name,
+                    "message": ": wrong type! string in number " + port.name
+                });
 
-                report += "<a class=\"link\" onclick=\"gui.patchView.centerSelectOp('" + port.op.id + "')\">";
-                report += port.op.name;
-
-                report += "</a>";
-                // this.op.setUiError("typeerr", "wrong type! string in number " + port.name);
-                report += ": wrong type! string in number " + port.name + "<br/>";
             }
         }
-        return report;
+        return reports;
 
     }
 
     _html()
     {
-        let report = "<h1>Analyze Patch</h1>";
-        const patch = gui.corePatch();
-        report += "<div style=\"overflow:scroll;width:100%;height:100%\">";
+        const templateVars = {};
 
-        let reportErrs = "";
+        const patch = gui.corePatch();
+        let errors = [];
         for (let i = 0; i < patch.ops.length; i++)
         {
-            reportErrs += this._checkPortTypes(patch.ops[i].portsIn);
-            reportErrs += this._checkPortTypes(patch.ops[i].portsOut);
-        }
-        if (reportErrs)
-        {
+            errors = errors.concat(this._checkPortTypes(patch.ops[i].portsIn));
+            errors = errors.concat(this._checkPortTypes(patch.ops[i].portsOut));
 
-            report += "<h2>Errors</h2>";
-            report += reportErrs;
         }
-
-        report += "<h2>Ops</h2>";
+        templateVars.errors = errors;
 
         const opsCount = {};
         for (let i = 0; i < patch.ops.length; i++)
@@ -100,9 +93,8 @@ export default class AnalyzePatchTab extends Events
             opsCount[opName] = opsCount[opName] || 0;
             opsCount[opName]++;
         }
-
-        report += patch.ops.length + " Ops total<br/>";
-        report += Object.keys(opsCount).length + " unique ops<br/>";
+        templateVars.opsCount = patch.ops.length;
+        templateVars.opsUnique = Object.keys(opsCount).length;
 
         let numStacked = 0;
         let numStackCopies = 0;
@@ -112,7 +104,12 @@ export default class AnalyzePatchTab extends Events
             numStacked++;
             numStackCopies += patch.ops[i].getNumStacks() - 1;
         }
-        if (numStacked > 0) report += numStacked + " stacked ops with " + numStackCopies + " hidden stack copies (" + (patch.ops.length + numStackCopies) + " op instances running)<br/>";
+        if (numStacked > 0)
+        {
+            templateVars.numStacked = numStacked;
+            templateVars.numStackCopies = numStackCopies;
+            templateVars.numStackInstances = (patch.ops.length + numStackCopies);
+        }
 
         const ops = patch.ops;
         const assets = {};
@@ -133,35 +130,30 @@ export default class AnalyzePatchTab extends Events
                 }
             }
         }
-
-        report += "<hr/>";
-        report += "<h2>Used Assets</h2>";
-
-        report += assetCount + " Assets total<br/>";
-        report += Object.keys(assets).length + " unique assets<br/>";
-
-        report += "<hr/>";
-        report += "<h2>Op Types</h2>";
+        templateVars.assetCount = assetCount;
+        templateVars.assetsUnique = Object.keys(assets).length;
 
         {
             let arr = FindTab.searchOutDated(gui.corePatch().ops, []);
-            if (arr.length > 0) report += "<a class=\"link\" onclick=\"new CABLES.UI.FindTab(gui.mainTabs, ':outdated');\">" + arr.length + " outdated ops </a><br/>";
+            if (arr.length > 0) templateVars.outdatedOps = arr.length;
         }
         {
             let arr = FindTab.searchPatchOps(gui.corePatch().ops, []);
-            if (arr.length > 0) report += "<a class=\"link\" onclick=\"new CABLES.UI.FindTab(gui.mainTabs, ':notcoreops patch');\">" + arr.length + " patch ops </a><br/>";
+            if (arr.length > 0) templateVars.patchOps = arr.length;
+
         }
         {
             let arr = FindTab.searchUserOps(gui.corePatch().ops, []);
-            if (arr.length > 0) report += "<a class=\"link\" onclick=\"new CABLES.UI.FindTab(gui.mainTabs, ':user');\">" + arr.length + " user ops </a><br/>";
+            if (arr.length > 0) templateVars.userOps = arr.length;
         }
         {
             let arr = FindTab.searchTeamOps(gui.corePatch().ops, []);
-            if (arr.length > 0) report += "<a class=\"link\" onclick=\"new CABLES.UI.FindTab(gui.mainTabs, ':notcoreops team');\">" + arr.length + " team ops </a><br/>";
+            if (arr.length > 0) templateVars.teamOps = arr.length;
+
         }
         {
             let arr = FindTab.searchExtensionOps(gui.corePatch().ops, []);
-            if (arr.length > 0) report += "<a class=\"link\" onclick=\"new CABLES.UI.FindTab(gui.mainTabs, ':notcoreops extension');\">" + arr.length + " extension ops </a><br/>";
+            if (arr.length > 0) templateVars.extensionOps = arr.length;
         }
         {
             let numHidden = 0;
@@ -170,16 +162,10 @@ export default class AnalyzePatchTab extends Events
                 if (patch.ops[i].uiAttribs.hidden)
                     numHidden++;
             }
-            report += numHidden + " hidden ops ";
-            report += "<br/>";
+            templateVars.hiddenOps = numHidden;
         }
 
-        report += "<hr/>";
-        report += "<h2>Vars</h2>";
-        report += Object.keys(CABLES.patch.getVars()).length + " Variables<br/>";
-
-        report += "<hr/>";
-        report += "<h2>Animations</h2>";
+        templateVars.variables = Object.keys(CABLES.patch.getVars()).length;
 
         let numKeys = 0;
         let numAnims = 0;
@@ -198,59 +184,53 @@ export default class AnalyzePatchTab extends Events
             }
 
         }
-        report += Object.keys(numAnimOps).length + " animated ops<br/>";
-        report += numAnims + " animated ports <br/>";
-        report += numKeys + " animation keys<br/>";
-
-        report += "<hr/>";
-        report += "<h2>Most used Ops</h2>";
+        templateVars.numAnimOps = Object.keys(numAnimOps).length;
+        templateVars.numAnims = numAnims;
+        templateVars.numKeys = numKeys;
 
         let opscountSorted = [];
-
         for (const i in opsCount) opscountSorted.push({ "name": i, "count": opsCount[i] });
         opscountSorted.sort((b, a) => { return a.count - b.count; });
 
-        report += "<table>";
+        templateVars.mostUsedOps = [];
         for (let i = 0; i < Math.min(25, opscountSorted.length); i++)
-            report += "<tr><td> " + opscountSorted[i].count + "x </td><td><a class=\"link\" onclick=\"new CABLES.UI.FindTab(gui.mainTabs, '" + opscountSorted[i].name + "');\">" + opscountSorted[i].name + "</td></tr>";
-        report += "</table>";
+        {
+            templateVars.mostUsedOps.push({
+                "count": opscountSorted[i].count,
+                "opName": opscountSorted[i].name
+            });
+        }
 
         if (platform.frontendOptions.hasOpDirectories)
         {
-            report += "<hr/>";
-            report += "<h2>Used Op Directories</h2>";
+            templateVars.opDirs = [];
             if (this.#opdirs)
             {
-                let hasUsedOpDirs = false;
                 this.#opdirs.forEach((opDir) =>
                 {
                     if (opDir.numUsedOps)
                     {
-                        hasUsedOpDirs = true;
-                        report += "<h3><a class=\"icon icon-folder icon-0_75x\" data-dir=\"" + escapeHTML(opDir.dir) + "\" onClick=\"CABLESUILOADER.talkerAPI.send('openDir', { 'dir': this.dataset.dir });\"></a>&nbsp;" + escapeHTML(opDir.dir) + "</h3>";
-                        report += "<table>";
+                        const dir = {
+                            "dir": opDir.dir,
+                            "ops": []
+                        };
 
                         const dirOpNames = opDir.opNames;
                         dirOpNames.forEach((dirOpName) =>
                         {
                             if (opsCount[dirOpName])
                             {
-                                report += "<tr><td> " + opsCount[dirOpName] + "x </td><td><a class=\"link\" onclick=\"new CABLES.UI.FindTab(gui.mainTabs, '" + dirOpName + "');\">" + dirOpName + "</td></tr>";
+                                dir.ops.push({
+                                    "count": opsCount[dirOpName],
+                                    "opName": dirOpName
+                                });
                             }
                         });
-                        report += "</table>";
+                        templateVars.opDirs.push(dir);
                     }
                 });
-                if (!hasUsedOpDirs) report += "No ops from op directories used.<br/>";
-            }
-            else
-            {
-                report += "<br/><div class=\"highlightBlock warn\">Failed to get op directories!</div>";
             }
         }
-
-        report += "<hr/>";
-        report += "<h2>Subpatches</h2>";
 
         const subpatchNumOps = {};
         for (let i = 0; i < patch.ops.length; i++)
@@ -261,40 +241,44 @@ export default class AnalyzePatchTab extends Events
             subpatchNumOps[key]++;
         }
 
-        for (const i in subpatchNumOps) report += subpatchNumOps[i] + " ops in " + i + " <br/>";
+        templateVars.subpatchOps = [];
+        for (const i in subpatchNumOps)
+        {
+            templateVars.subpatchOps.push({
+                "count": subpatchNumOps[i],
+                "opName": i
+            });
+        }
 
         /// /////////////////////////////////////////////////
-
         const serializeSizes = [];
         for (let i = 0; i < patch.ops.length; i++)
         {
             const str = JSON.stringify(patch.ops[i].getSerialized());
-            serializeSizes.push(
-                { "name": patch.ops[i].objName,
-                    "id": patch.ops[i].id,
-                    "size": str.length
-                });
+            serializeSizes.push({
+                "name": patch.ops[i].objName,
+                "id": patch.ops[i].id,
+                "size": str.length
+            });
         }
-
         serializeSizes.sort((a, b) =>
         {
             return b.size - a.size;
         });
 
-        report += "<hr/>";
-        report += "<h2>Biggest Serialized Ops</h2>";
-
-        report += "<table>";
+        templateVars.serializeSizes = [];
         for (let i = 0; i < Math.min(25, serializeSizes.length); i++)
         {
             const s = Math.round(serializeSizes[i].size / 1024);
             if (s > 1)
-                report += "<tr><td>" + s + "kb</td><td><a class=\"link\" onclick=\"gui.patchView.centerSelectOp('" + serializeSizes[i].id + "')\">" + serializeSizes[i].name + "</a></td></tr>";
+            {
+                templateVars.serializeSizes.push({
+                    "size": s,
+                    "opId": serializeSizes[i].id,
+                    "opName": serializeSizes[i].name
+                });
+            }
         }
-        report += "</table>";
-
-        report += "</div>";
-
-        this._tab.html(report);
+        this._tab.html(getHandleBarHtml("tab_analyzepatch", templateVars));
     }
 }

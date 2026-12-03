@@ -1,0 +1,79 @@
+<script id="tab_analyzepatch" type="text/x-handlebars-template">
+   <h1>Analyze Patch</h1>
+   <div style="overflow:scroll;width:100%;height:100%">
+
+       {{#if errors}}
+       <h2>Errors</h2>
+       {{#each errors}}
+            <a class="link" onclick="gui.patchView.centerSelectOp('{{opId}}')">{{opName}}</a>{{message}}<br/>
+       {{/each}}
+       <hr/>
+       {{/if}}
+
+       <h2>Ops</h2>
+       {{opsCount}} Ops total<br/>
+       {{opsUnique}} unique ops<br/>
+       {{#if numStacked}}
+       {{numStacked}} stacked ops with {{numStackCopies}} hidden stack copies ({{numStackInstances}} op instances running)<br/>
+       {{/if}}
+
+       <hr/>
+       <h2>Used Assets</h2>
+       {{assetCount}} Assets total<br/>
+       {{assetsUnique}} unique assets<br/>
+
+       <hr/>
+       <h2>Op Types</h2>
+       {{#if outdatedOps}} <a class="link" onclick="new CABLES.UI.FindTab(gui.mainTabs, ':outdated');">{{outdatedOps}} outdated ops </a><br/>{{/if}}
+       {{#if patchOps}} <a class="link" onclick="new CABLES.UI.FindTab(gui.mainTabs, ':notcoreops patch');">{{patchOps}} patch ops </a><br/>{{/if}}
+       {{#if userOps}} <a class="link" onclick="new CABLES.UI.FindTab(gui.mainTabs, ':user');">{{userOps}} user ops </a><br/>{{/if}}
+       {{#if teamOps}} <a class="link" onclick="new CABLES.UI.FindTab(gui.mainTabs, ':notcoreops team');">{{teamOps}} team ops </a><br/>{{/if}}
+       {{#if extensionOps}} <a class="link" onclick="new CABLES.UI.FindTab(gui.mainTabs, ':notcoreops extension');">{{extensionOps}} extension ops </a><br/>{{/if}}
+       {{#if hiddenOps}}{{hiddenOps}}hidden ops<br/>{{/if}}
+
+       <hr/>
+       <h2>Vars</h2>
+       {{variables}} Variables<br/>
+
+       <hr/>
+       <h2>Animations</h2>
+       {{numAnimOps}} animated ops<br/>
+       {{numAnims}} animated ports <br/>
+       {{numKeys}} animation keys<br/>
+
+       <hr/>
+       <h2>Most used Ops</h2>
+       <table>
+       {{#each mostUsedOps}}
+       <tr><td>{{count}}x </td><td><a class="link" onclick="new CABLES.UI.FindTab(gui.mainTabs, '{{opName}}');">{{opName}}</a></td></tr>
+       {{/each}}
+       </table>
+
+       {{#if opDirs}}
+       <hr/>
+       <h2>Used Op Directories</h2>
+           {{#each opDirs}}
+               <h3><a class="icon icon-folder icon-0_75x" data-dir="{{dir}}" onClick="CABLESUILOADER.talkerAPI.send('openDir', { 'dir': this.dataset.dir });"></a>&nbsp;{{dir}}</h3>
+               <table>
+               {{#each ops}}
+               <tr><td>{{count}}x </td><td><a class="link" onclick="new CABLES.UI.FindTab(gui.mainTabs, '{{opName}}');">{{opName}}</td></tr>
+               {{/each}}
+               </table>
+           {{/each}}
+       {{/if}}
+
+       <hr/>
+       <h2>Subpatches</h2>
+       {{#each subpatchOps}}
+       {{count}} ops in {{opName}}<br/>
+       {{/each}}
+
+       <hr/>
+       <h2>Biggest Serialized Ops</h2>
+       <table>
+       {{#each serializeSizes}}
+        <tr><td>{{size}}kb</td><td><a class="link" onclick="gui.patchView.centerSelectOp('{{opId}}')">{{opName}}</a></td></tr>
+       {{/each}}
+       </table>
+   </div>
+</script>
