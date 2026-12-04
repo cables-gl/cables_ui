@@ -40,7 +40,7 @@ export default class AnalyzePatchTab extends Events
                 }
                 else if (r && r.data)
                 {
-                    this.#opdirs = r.data.filter((opDir) => { return opDir.type === "user" || opDir.type === "patch"; });
+                    this.#opdirs = r.data.filter((opDir) => { return opDir.type === "user" || opDir.type === "patch" || opDir.type === "exportnamespace"; });
                 }
                 this._html();
             });

@@ -24,14 +24,13 @@ import defaultOps from "../defaultops.js";
  * @property {String} v
  * @property {String} sourceName
  * @property {Boolean} rename
- * @property {String} [opTargetDir]
  */
 
 /**
  * @callback ModalOpNameCallback
  * @param {String} newNamespace
  * @param {String} newName
- * @param {{openEditor?:boolean,replace?: boolean, opTargetDir?: string}} callbackOptions
+ * @param {{openEditor?:boolean,replace?: boolean}} callbackOptions
  */
 
 /**
@@ -57,9 +56,6 @@ export class ModalOpName
     /** @type ModalOpNameCallback */
     #callback;
 
-    /** @type String */
-    #opTargetDir;
-
     /** @type number */
     #currentCheckNameTimeout;
 
@@ -84,20 +80,6 @@ export class ModalOpName
                 "showOkButton": true
             });
         }
-        else if (this.#options.hasOpDirectories)
-        {
-            platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_GET_PROJECT_OPDIRS, { "opName": this.#options.sourceOpName }, (err, res) =>
-            {
-                const opDirs = res?.data || [];
-                for (let i = 0; i < opDirs.length; i++)
-                {
-                    const dirInfo = opDirs[i];
-                    if (i === 0) this.#opTargetDir = dirInfo.dir;
-                    if (dirInfo.selected) this.#opTargetDir = dirInfo.dir;
-                }
-                this.#createModal(options, opDirs);
-            });
-        }
         else
         {
             this.#createModal(options);
@@ -107,11 +89,11 @@ export class ModalOpName
     /**
      * @param {DialogOptions} options
      */
-    #createModal(options, opDirs = [])
+    #createModal(options)
     {
         this._modalDialog = new ModalDialog({
             "title": options.title,
-            "text": this.#getHtml(opDirs)
+            "text": this.#getHtml()
         });
         const opNameInput = ele.byId("opNameDialogInput");
         opNameInput.value = this.#options.sourceOpName || this.#options.shortName;
@@ -140,7 +122,6 @@ export class ModalOpName
 
         ele.clickable(ele.byId("opNameDialogSubmit"), () =>
         {
-            if (this.#opTargetDir) cbOptions.opTargetDir = this.#opTargetDir;
             const checkedName = this.#checkedName || opNameInput?.value;
             this.#callback(ele.byId("opNameDialogNamespace").value, namespace.capitalizeNamespaceParts(checkedName), cbOptions);
         });
@@ -150,7 +131,6 @@ export class ModalOpName
             ele.clickable(ele.byId("opNameDialogSubmitReplace"), (event) =>
             {
                 cbOptions.replace = true;
-                if (this.#opTargetDir) cbOptions.opTargetDir = this.#opTargetDir;
                 const checkedName = this.#checkedName || opNameInput?.value;
                 this.#callback(ele.byId("opNameDialogNamespace").value, namespace.capitalizeNamespaceParts(checkedName), cbOptions);
             });
@@ -168,23 +148,20 @@ export class ModalOpName
             "sourceName": this.#options.sourceOpName?.trim(),
             "rename": this.#options.rename
         };
-        if (this.#opTargetDir) checkNameRequest.opTargetDir = this.#opTargetDir;
         this.#apiCheckName(checkNameRequest);
     }
 
     /**
-     *
-     * @param {import("cables-shared-client").OpDir[]} opDirs
      * @returns {String}
      */
-    #getHtml(opDirs = [])
+    #getHtml()
     {
         return getHandleBarHtml("dialog_opname", {
             "showTeamHint": !platform.isElectron(),
             "sourceOpName": this.#options.sourceOpName,
             "defaultOpName": platform.getDefaultOpName(),
             "rename": this.#options.rename,
-            "opDirs": opDirs
+            "hasOpDirectories": this.#options.hasOpDirectories
         });
     }
 
@@ -328,23 +305,6 @@ export class ModalOpName
                 this.#updateDialog(this.#options, res, checkedName);
                 if (opNameInput && opNameInput.value) opNameInput.focus();
 
-                const opTargetDirEle = ele.byId("opTargetDir");
-                if (opTargetDirEle)
-                {
-                    opTargetDirEle.addEventListener("change", () =>
-                    {
-                        if (opTargetDirEle)
-                        {
-                            this.#opTargetDir = opTargetDirEle.value;
-                        }
-                        else
-                        {
-                            this.#opTargetDir = null;
-                        }
-                        this.#nameChangeListener(this.#options);
-                    });
-                }
-
                 gui.jobs().finish("checkOpName" + checkNameRequest.v);
                 this.#currentCheckNameTimeout = null;
                 if (cb) cb(checkedName);
@@ -394,8 +354,6 @@ export class ModalOpName
                 "sourceName": dialogOptions.sourceOpName?.trim(),
                 "rename": dialogOptions.rename
             };
-            const opTargetDirEle = ele.byId("opTargetDir");
-            if (opTargetDirEle) checkNameRequest.opTargetDir = opTargetDirEle.value;
             this.#apiCheckName(checkNameRequest);
         }
     }

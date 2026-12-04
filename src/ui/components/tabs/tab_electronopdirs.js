@@ -115,6 +115,17 @@ export default class ElectronOpDirs
                     });
                 }
 
+                /** @type {HTMLElement} */
+                const refreshOpDirs = this._tab.contentEle.querySelector("#refreshOpDirs");
+                if (refreshOpDirs)
+                {
+                    ele.clickable(refreshOpDirs, () =>
+                    {
+                        console.log("MEH");
+                        this.show();
+                    });
+                }
+
                 ele.clickables(this._tab.contentEle, ".opdirthreedot", (e, dataset) =>
                 {
                     const contextItems = [];
@@ -171,6 +182,7 @@ export default class ElectronOpDirs
                     {
                         contextItems.push({
                             "title": "Remove",
+                            "inactive": !!opDir.numUsedOps,
                             "func": () =>
                             {
                                 const dir = dataset.dir;
