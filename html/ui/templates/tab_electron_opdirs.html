@@ -6,6 +6,9 @@
         If multiple Ops with the same name exist, the Op will be loaded from the directory higher on this list.
         <br/><br/>
         <a id="addOpDir" class="button-small button-icon tt info"><span class="icon icon-file-plus"></span>&nbsp; Add Directory</a>
+        {{#if hasUserDirs}}
+        <a id="removeUserOpDirs" class="button-small button-icon tt info"><span class="icon icon-trash"></span>&nbsp; Remove User Directories</a>
+        {{/if}}
 
         <br/><br/>
         {{#if dirs}}

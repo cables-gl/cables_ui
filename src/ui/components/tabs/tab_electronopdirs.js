@@ -54,7 +54,8 @@ export default class ElectronOpDirs
                     templateVars.push({ ...dir, "ops": ops });
                 });
 
-                const html = getHandleBarHtml("tab_electron_opdirs", { "dirs": templateVars });
+                const hasUserDirs = opDirs.some((dir) => { return dir.type === "user"; });
+                const html = getHandleBarHtml("tab_electron_opdirs", { "dirs": templateVars, "hasUserDirs": hasUserDirs });
                 this._tab.html(html);
 
                 const opDirTable = ele.byId("opdirtable");
@@ -83,6 +84,33 @@ export default class ElectronOpDirs
                                 new ModalDialog({ "showOkButton": true, "warning": true, "title": "Warning", "text": dirErr.msg });
                                 this._log.info(dirErr.msg);
                             }
+                        });
+                    });
+                }
+
+                /** @type {HTMLElement} */
+                const removeUserDirsEle = this._tab.contentEle.querySelector("#removeUserOpDirs");
+                if (removeUserDirsEle)
+                {
+                    ele.clickable(removeUserDirsEle, () =>
+                    {
+                        const modal = new ModalDialog({
+                            "title": "Remove user directories?",
+                            "text": "All user op directories will be removed from the list, ops may not load afterwards.",
+                            "choice": true
+                        });
+                        modal.on("onSubmit", () =>
+                        {
+                            platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_REMOVE_USER_OPDIRS, {}, (removeErr) =>
+                            {
+                                if (removeErr)
+                                {
+                                    new ModalDialog({ "showOkButton": true, "warning": true, "title": "Warning", "text": removeErr.msg });
+                                    this._log.info(removeErr.msg);
+                                }
+                                this.show();
+                                gui.serverOps.loadOpsInDirs();
+                            });
                         });
                     });
                 }
