@@ -121,7 +121,8 @@ export default class ElectronOpDirs
                 {
                     ele.clickable(refreshOpDirs, () =>
                     {
-                        console.log("MEH");
+                        const iconEle = refreshOpDirs.querySelector(".icon");
+                        if (iconEle) iconEle.classList.add("rotate");
                         this.show();
                     });
                 }
