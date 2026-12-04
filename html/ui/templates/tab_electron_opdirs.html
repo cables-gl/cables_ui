@@ -17,7 +17,7 @@
                 {{#each dirs}}
                 <div class="row" style="position: relative;">
                     <div class="dirheader" data-index="{{@key}}" style="width: calc(100% - 50px);">
-                        <a class="icon icon-folder icon-0_75x" data-dir="{{dir}}" onclick="CABLESUILOADER.talkerAPI.send('openDir', { 'dir': this.dataset.dir});"></a>
+                        <a class="icon icon-folder icon-0_75x" data-dir="{{dir}}" onclick="CABLESUILOADER.talkerAPI.send('openDir', { 'dir': this.dataset.dir});" title="{{dir}}"></a>
                         <!-- {{type}} -->
                         <span class="dir">{{#if namespace}}{{namespace}}{{else}}{{dir}}{{/if}}</span> - {{numOps}} ops {{#if numUsedOps}}({{numUsedOps}} used){{/if}}
                     </div>
