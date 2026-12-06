@@ -136,6 +136,8 @@ subPatchOpUtil.generatePortsAttachmentJsSrc = (ports) =>
 
         if (ports.ports[i].type == Port.TYPE_NUMBER || ports.ports[i].type == Port.TYPE_STRING)
             src += "innerOut_" + p.id + ".set(port_" + p.id + ".get() );" + nl;
+        else if (p.type == Port.TYPE_OBJECT || p.type == Port.TYPE_ARRAY)
+            src += "innerOut_" + p.id + ".setRef(port_" + p.id + ".get() );" + nl;
 
         if (p.title)src += "innerOut_" + p.id + ".setUiAttribs({title:\"" + p.title + "\"});\n";
 
