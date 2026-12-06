@@ -208,6 +208,7 @@ export class ParamInputListeners
                     "editorObj": editorObj,
                     "onClose": function (which)
                     {
+                        port.off(valueListener);
                         editorSession.remove(which.editorObj.type, which.editorObj.name);
                     },
                     "onSave": function (setStatus, content)
@@ -237,6 +238,12 @@ export class ParamInputListeners
             }
 
             updateDiags();
+
+            const valueListener = port.on(Port.EVENT_VALUE_CHANGE, () =>
+            {
+                const v = port.get() + "";
+                if (editor.getContent() !== v) editor.setContent(v);
+            });
 
             port.on(Port.EVENT_UIATTRCHANGE, () =>
             {

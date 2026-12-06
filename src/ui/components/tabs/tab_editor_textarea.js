@@ -117,6 +117,11 @@ export default class EditorTabTextArea extends EditorBase
         this.ele.focus();
     }
 
+    getContent()
+    {
+        return this.ele.value;
+    }
+
     format()
     {
         platform.talkerAPI.send(

@@ -108,6 +108,14 @@ export default class EditorBase extends Events
     }
 
     /**
+     * @returns {string}
+     */
+    getContent()
+    {
+        throw new Error("Method not implemented.");
+    }
+
+    /**
      * @param {string} syntax
      */
     setSyntax(syntax)
