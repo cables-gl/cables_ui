@@ -47,24 +47,27 @@ export default class TabManageOp
     /** @type {number} */
     #timeout;
 
+    /** @type {import("cables-shared-client").OpDoc} */
+    #opDoc;
+
     /**
      * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
-     * @param {string} opId
+     * @param {String} opId
+     * @param {import("cables-shared-client").OpDoc} [opDoc]
      */
-    constructor(tabs, opId)
+    constructor(tabs, opId, opDoc = null)
     {
-
         if (!opId)
         {
             editorSession.remove(TabManageOp.TABSESSION_NAME, opId);
             return;
         }
 
-        let opDoc = gui.opDocs.getOpDocById(opId);
-        if (!opDoc && opId.startsWith("Ops."))
+        this.#opDoc = gui.opDocs.getOpDocById(opId) || opDoc;
+        if (!this.#opDoc && opId.startsWith("Ops."))
         {
             this.#log.warn("manage op paramerter should not be objname, but id", opId);
-            opDoc = gui.opDocs.getOpDocByName(opId);
+            this.#opDoc = gui.opDocs.getOpDocByName(opId);
             if (opDoc) opId = opDoc.id;
             else return;
         }
@@ -72,7 +75,7 @@ export default class TabManageOp
         this.#opId = opId;
 
         let opObjName = "";
-        if (opDoc) opObjName = opDoc.name;
+        if (this.#opDoc) opObjName = this.#opDoc.name;
 
         this.#currentName = opObjName;
         this.#currentId = opId;
@@ -175,7 +178,7 @@ export default class TabManageOp
         this.#id = utils.shortId();
         // on a refresh keep the old content until the new one is ready, a spinner in between flickers
         if (!this.#tab.contentEle.querySelector(".tabManageOp")) this.#tab.html("<div class=\"loading\" style=\"width:40px;height:40px;\"></div>");
-        const opDoc = gui.opDocs.getOpDocById(this.#currentId);
+        const opDoc = gui.opDocs.getOpDocById(this.#currentId) || this.#opDoc;
 
         if (!opDoc)
         {
@@ -378,7 +381,7 @@ export default class TabManageOp
                 {
                     const contextItems = [];
 
-                    let opDoc = gui.opDocs.getOpDocById(this.#opId);
+                    let opDoc = gui.opDocs.getOpDocById(this.#opId) || this.#opDoc;
 
                     if (platform.isElectron() && opDoc && opDoc.opDir)
                     {
@@ -554,7 +557,7 @@ export default class TabManageOp
 
                     if (depType === "op")
                     {
-                        const dep = gui.opDocs.getOpDocById(depSrc);
+                        const dep = gui.opDocs.getOpDocById(depSrc) || this.#opDoc;
                         if (dep && dep.oldVersion && dep.newestVersion && dep.newestVersion.name)
                         {
                             items.push({

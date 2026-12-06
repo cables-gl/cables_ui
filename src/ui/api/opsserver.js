@@ -2108,6 +2108,11 @@ export default class ServerOps
         }
     }
 
+    /**
+     * @param {import("cables-shared-client").SerializedOp} op
+     * @param {Function} cb
+     * @param {Boolean} forceReload
+     */
     loadOp(op, cb, forceReload = false)
     {
         if (op)
@@ -2240,6 +2245,30 @@ export default class ServerOps
             incrementStartup();
             cb();
         }
+    }
+
+    /**
+     * @callback FetchOpDocCallback
+     * @param {any} err
+     * @param {import("cables-shared-client").OpDoc} categories
+     */
+
+    /**
+     *
+     * @param {import("cables/src/core/core_op.js").OpId} opId
+     * @param {FetchOpDocCallback} cb
+     */
+    fetchOpDocs(opId, cb)
+    {
+        gui.jobs().start({
+            "id": "fetchOpDocs",
+            "title": "fetching opdocs for " + opId
+        });
+        platform.talkerAPI.send(TalkerAPI.CMD_GET_OP_DOCS, { "opIdentifier": opId }, (err, res) =>
+        {
+            gui.jobs().finish("fetchOpDocs");
+            if (cb) cb(err, res?.opDocs?.[0]);
+        });
     }
 
     loadCollectionOps(name, cb = null)

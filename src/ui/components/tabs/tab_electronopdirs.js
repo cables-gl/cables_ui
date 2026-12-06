@@ -8,11 +8,18 @@ import { editorSession } from "../../elements/tabpanel/editor_session.js";
 import { contextMenu } from "../../elements/contextmenu.js";
 import { CmdPatch } from "../../commands/cmd_patch.js";
 import { ModalOpMove } from "../../dialogs/modalopmove.js";
+import Collapsable from "../collapsable.js";
+import TabPanel from "../../elements/tabpanel/tabpanel.js";
+import TabManageOp from "./tab_manage_op.js";
 
 export default class ElectronOpDirs
 {
     static TABSESSION_NAME = "opdirs";
 
+    /**
+     *
+     * @param {TabPanel} tabs
+     */
     constructor(tabs)
     {
         this._log = new Logger("ElectronOpDirsTab");
@@ -23,16 +30,14 @@ export default class ElectronOpDirs
         this._tab = new Tab("Op Directories", { "icon": "folder", "singleton": true, "infotext": "tab_profiler", "padding": true });
         tabs.addTab(this._tab, true);
         this.show();
-
         editorSession.rememberOpenEditor(ElectronOpDirs.TABSESSION_NAME, ElectronOpDirs.TABSESSION_NAME, {}, true);
         this._tab.on(Tab.EVENT_CLOSE, () => { editorSession.remove(ElectronOpDirs.TABSESSION_NAME, ElectronOpDirs.TABSESSION_NAME); });
-
-        this._tab.on(Tab.EVENT_ACTIVATE, () => { this.show(); });
     }
 
     show()
     {
         if (!this._tab) return;
+
         platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_GET_PROJECT_OPDIRS, {}, (err, r) =>
         {
             if (!err && r.data)
@@ -43,14 +48,23 @@ export default class ElectronOpDirs
                 const templateVars = [];
                 opDirs.forEach((dir) =>
                 {
-                    if (dir.removable) dir.showOptions = true;
-                    if (dir.numUsedOps) dir.showOptions = true;
+                    dir.showOptions = true;
                     const ops = [];
                     if (dir.opNames) dir.opNames.forEach((opName) => { ops.push({ "opName": opName, "opId": dir.opIds ? dir.opIds[opName] : null }); });
                     templateVars.push({ ...dir, "ops": ops });
                 });
-                const html = getHandleBarHtml("tab_electron_opdirs", { "dirs": templateVars });
+
+                const hasUserDirs = opDirs.some((dir) => { return dir.type === "user"; });
+                const html = getHandleBarHtml("tab_electron_opdirs", { "dirs": templateVars, "hasUserDirs": hasUserDirs });
                 this._tab.html(html);
+
+                const opDirTable = ele.byId("opdirtable");
+                const rows = opDirTable.querySelectorAll(".row .dirheader");
+                rows.forEach((row, i) =>
+                {
+                    const childEle = opDirTable.querySelector(".row .ops[data-index='" + i + "']");
+                    Collapsable.setup(row, childEle, true);
+                });
 
                 const addButton = this._tab.contentEle.querySelector("#addOpDir");
 
@@ -71,6 +85,45 @@ export default class ElectronOpDirs
                                 this._log.info(dirErr.msg);
                             }
                         });
+                    });
+                }
+
+                /** @type {HTMLElement} */
+                const removeUserDirsEle = this._tab.contentEle.querySelector("#removeUserOpDirs");
+                if (removeUserDirsEle)
+                {
+                    ele.clickable(removeUserDirsEle, () =>
+                    {
+                        const modal = new ModalDialog({
+                            "title": "Remove user directories?",
+                            "text": "All user op directories will be removed from the list, ops may not load afterwards.",
+                            "choice": true
+                        });
+                        modal.on("onSubmit", () =>
+                        {
+                            platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_REMOVE_USER_OPDIRS, {}, (removeErr) =>
+                            {
+                                if (removeErr)
+                                {
+                                    new ModalDialog({ "showOkButton": true, "warning": true, "title": "Warning", "text": removeErr.msg });
+                                    this._log.info(removeErr.msg);
+                                }
+                                this.show();
+                                gui.serverOps.loadOpsInDirs();
+                            });
+                        });
+                    });
+                }
+
+                /** @type {HTMLElement} */
+                const refreshOpDirs = this._tab.contentEle.querySelector("#refreshOpDirs");
+                if (refreshOpDirs)
+                {
+                    ele.clickable(refreshOpDirs, () =>
+                    {
+                        const iconEle = refreshOpDirs.querySelector(".icon");
+                        if (iconEle) iconEle.classList.add("rotate");
+                        this.show();
                     });
                 }
 
@@ -130,6 +183,7 @@ export default class ElectronOpDirs
                     {
                         contextItems.push({
                             "title": "Remove",
+                            "inactive": !!opDir.numUsedOps,
                             "func": () =>
                             {
                                 const dir = dataset.dir;
@@ -152,6 +206,31 @@ export default class ElectronOpDirs
                         this.show();
                         gui.serverOps.loadOpsInDirs();
                     });
+                });
+
+                ele.clickables(this._tab.contentEle, ".manageop", (e, dataset) =>
+                {
+                    const opId = dataset.opid;
+                    const opName = dataset.opname;
+                    let opDoc = gui.opDocs.getOpDocById(opId);
+                    if (!opDoc)
+                    {
+                        gui.serverOps.fetchOpDocs(opId, (_err, doc) =>
+                        {
+                            if (err)
+                            {
+                                this._log.error("Failed to fetch opdocs for " + opName);
+                            }
+                            else
+                            {
+                                new TabManageOp(gui.mainTabs, opId, doc);
+                            }
+                        });
+                    }
+                    else
+                    {
+                        new TabManageOp(gui.mainTabs, opId);
+                    }
                 });
             }
         });

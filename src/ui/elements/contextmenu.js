@@ -5,6 +5,7 @@ import { ele } from "cables-shared-client";
  * @property {String} title
  * @property {String} [iconClass]
  * @property {String} [iconText]
+ * @property {Boolean} [inactive]
  * @property {Function} func
  */
 
@@ -89,6 +90,7 @@ export default class ContextMenu
                 const item = document.createElement("li");
                 item.classList.add("cm_item");
                 item.setAttribute("tabindex", "0");
+                if (obj.items[i].inactive) item.classList.add("inactive");
 
                 if (obj.items[i].iconClass)
                 {
@@ -111,21 +113,25 @@ export default class ContextMenu
                 this._element.appendChild(item);
                 this._visible = true;
 
-                // item.addEventListener("click", function ()
-                ele.clickable(item, function ()
+                if (!obj.items[i].inactive)
                 {
-                    if (obj.refresh)
+                    // item.addEventListener("click", function ()
+                    ele.clickable(item, function ()
                     {
-                        setTimeout(function ()
+                        if (obj.refresh)
                         {
-                            contextMenu.close();
-                            obj.refresh(parent);
-                        }, 100);
-                    }
-                    contextMenu.close();
+                            setTimeout(function ()
+                            {
+                                contextMenu.close();
+                                obj.refresh(parent);
+                            }, 100);
+                        }
+                        contextMenu.close();
 
-                    setTimeout(this.func.bind(this), 20);
-                }.bind(obj.items[i]));
+                        setTimeout(this.func.bind(this), 20);
+                    }.bind(obj.items[i]));
+                }
+
             }
         }
     }

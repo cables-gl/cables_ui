@@ -8,25 +8,11 @@
         <!-- forms -->
         <select class="left" id="opNameDialogNamespace"></select><br/>
     </div>
-    {{#if opDirs}}
-        <br/>
-        <div class="opDirSelect">
-            <label for="opTargetDir">Directory:</label><br/>
-            <select id="opTargetDir" name="opTargetDir" style="border-radius: 2px;">
-                {{#each opDirs}}
-                    <option value="{{dir}}" {{#if selected}}selected="true"{{/if}}>{{dir}}</option>
-                {{/each}}
-            </select>
-            <a tabindex="0" id="opNameDialogManageOpDirs" class="cblbutton">Manage Op Directories</a>
-        </div>
-    {{/if}}
     <br/>
-    <!-- hints -->
     <div id="opcreateerrors" class="hidden issues"></div>
     <div id="opNameDialogHints" class="hidden hints"></div>
     <div id="opNameDialogConsequences" class="hidden consequences"></div>
     <br/><br/>
-    <!-- buttons -->
     {{#if rename}}
         <a tabindex="0" id="opNameDialogSubmit" class="bluebutton hidden">Rename Op</a>
     {{else}}
