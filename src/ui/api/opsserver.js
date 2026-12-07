@@ -2421,20 +2421,13 @@ export default class ServerOps
         {
             new ModalOpNotFound(opIdentifier, oldName, apiError, cb);
         }
-        else if (platform.isElectron())
+        else
         {
             const notFoundOp = this._getNotFoundOpInfo(opIdentifier, oldName, apiError);
             this.#log.warn(notFoundOp.title + ": " + notFoundOp.text);
             notFoundOp.reasons.forEach((reason) => { this.#log.warn(reason); });
             if (notFoundOp.footer) this.#log.warn(notFoundOp.footer);
             if (!this.notFoundOps.find((m) => { return m.opIdentifier === opIdentifier; })) this.notFoundOps.push(notFoundOp);
-        }
-        else
-        {
-            const notFoundOp = this._getNotFoundOpInfo(opIdentifier, oldName, apiError);
-            this.#log.error(notFoundOp.title + ": " + notFoundOp.text);
-            notFoundOp.reasons.forEach((reason) => { this.#log.error(reason); });
-            if (notFoundOp.footer) this.#log.error(notFoundOp.footer);
         }
 
         gui.patchView.store.opCrashed = true;
