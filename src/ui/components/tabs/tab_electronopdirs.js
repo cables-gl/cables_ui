@@ -72,12 +72,16 @@ export default class ElectronOpDirs
                 {
                     addButton.addEventListener("click", () =>
                     {
+                        gui.jobs().start({ "id": "addOpDir", "title": "adding op dir" });
                         platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_ADD_OPDIR, {}, (dirErr, _dirRes) =>
                         {
                             if (!dirErr)
                             {
                                 this.show();
-                                gui.serverOps.loadOpsInDirs();
+                                gui.serverOps.loadOpsInDirs(() =>
+                                {
+                                    gui.jobs().finish("addOpDir");
+                                });
                             }
                             else
                             {
@@ -101,6 +105,7 @@ export default class ElectronOpDirs
                         });
                         modal.on("onSubmit", () =>
                         {
+                            gui.jobs().start({ "id": "removeUserOpDirs", "title": "removing user op dirs" });
                             platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_REMOVE_USER_OPDIRS, {}, (removeErr) =>
                             {
                                 if (removeErr)
@@ -109,7 +114,10 @@ export default class ElectronOpDirs
                                     this._log.info(removeErr.msg);
                                 }
                                 this.show();
-                                gui.serverOps.loadOpsInDirs();
+                                gui.serverOps.loadOpsInDirs(() =>
+                                {
+                                    gui.jobs().finish("removeUserOpDirs");
+                                });
                             });
                         });
                     });
@@ -121,9 +129,14 @@ export default class ElectronOpDirs
                 {
                     ele.clickable(refreshOpDirs, () =>
                     {
+                        gui.jobs().start({ "id": "refreshOpDirs", "title": "refreshing opdirs" });
                         const iconEle = refreshOpDirs.querySelector(".icon");
                         if (iconEle) iconEle.classList.add("rotate");
-                        this.show();
+                        gui.serverOps.loadOpsInDirs(() =>
+                        {
+                            gui.jobs().finish("refreshOpDirs");
+                            this.show();
+                        });
                     });
                 }
 
@@ -150,6 +163,7 @@ export default class ElectronOpDirs
                             "title": "Move to top",
                             "func": () =>
                             {
+                                gui.jobs().start({ "id": "moveOpDirToTop", "title": "moving op dir in hierarchy" });
                                 const dirIndex = opDirs.findIndex((moveDir) => { return moveDir.dir === dataset.dir; });
                                 if (dirIndex > 0)
                                 {
@@ -163,7 +177,10 @@ export default class ElectronOpDirs
                                             this._log.info(orderErr.msg);
                                         }
                                         this.show();
-                                        gui.serverOps.loadOpsInDirs();
+                                        gui.serverOps.loadOpsInDirs(() =>
+                                        {
+                                            gui.jobs().finish("moveOpDirToTop");
+                                        });
                                     });
                                 }
                             }
@@ -183,14 +200,17 @@ export default class ElectronOpDirs
                     {
                         contextItems.push({
                             "title": "Remove",
-                            "inactive": !!opDir.numUsedOps,
                             "func": () =>
                             {
+                                gui.jobs().start({ "id": "removeOpDir", "title": "removing op dir" });
                                 const dir = dataset.dir;
                                 platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_REMOVE_OPDIR, dir, () =>
                                 {
                                     this.show();
-                                    gui.serverOps.loadOpsInDirs();
+                                    gui.serverOps.loadOpsInDirs(() =>
+                                    {
+                                        gui.jobs().finish("removeOpDir");
+                                    });
                                 });
                             }
                         });
@@ -203,8 +223,12 @@ export default class ElectronOpDirs
                 {
                     new ModalOpMove(dataset.opname, dataset.opid, dataset.dir, opDirs, () =>
                     {
+                        gui.jobs().start({ "id": "moveop", "title": "moving op" });
                         this.show();
-                        gui.serverOps.loadOpsInDirs();
+                        gui.serverOps.loadOpsInDirs(() =>
+                        {
+                            gui.jobs().finish("moveop");
+                        });
                     });
                 });
 
