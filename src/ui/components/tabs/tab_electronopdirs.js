@@ -59,15 +59,17 @@ export default class ElectronOpDirs
                 this._tab.html(html);
 
                 const opDirTable = ele.byId("opdirtable");
-                const rows = opDirTable.querySelectorAll(".row .dirheader");
-                rows.forEach((row, i) =>
+                if (opDirTable)
                 {
-                    const childEle = opDirTable.querySelector(".row .ops[data-index='" + i + "']");
-                    Collapsable.setup(row, childEle, true);
-                });
+                    const rows = opDirTable.querySelectorAll(".row .dirheader");
+                    rows.forEach((row, i) =>
+                    {
+                        const childEle = opDirTable.querySelector(".row .ops[data-index='" + i + "']");
+                        Collapsable.setup(row, childEle, true);
+                    });
+                }
 
                 const addButton = this._tab.contentEle.querySelector("#addOpDir");
-
                 if (addButton)
                 {
                     addButton.addEventListener("click", () =>
