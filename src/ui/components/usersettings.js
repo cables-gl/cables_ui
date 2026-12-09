@@ -83,6 +83,7 @@ export class UserSettings extends Events
     static PREF_DOWNLOAD_PATH = "downloadPath";
     static PREF_PATCH_PANSPEED = "patch_panspeed";
     static PREF_KEYBIND_ESCAPE = "keybind_escape";
+    static PREF_AUTOSTART_MCP = "autostartMcp";
 
     static EVENT_CHANGE = "change";
     static EVENT_LOADED = "loaded";

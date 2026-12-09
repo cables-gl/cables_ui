@@ -15,6 +15,7 @@ import { UserSettings, userSettings } from "./components/usersettings.js";
 import { GuiText } from "./text.js";
 import { CmdUi } from "./commands/cmd_ui.js";
 import AnalyzePatchTab from "./components/tabs/tab_analyze.js";
+import undo from "./utils/undo.js";
 
 /**
  * Starts the ui/editor.
@@ -122,6 +123,8 @@ export default function startUi(cfg)
 
                     gui.corePatch().logStartup("finished loading cables");
 
+                    if (platform.isElectron() && userSettings.get(UserSettings.PREF_AUTOSTART_MCP)) autoStartMcpServer();
+
                     setTimeout(() =>
                     {
                         if (userSettings.get(UserSettings.PREF_FORCE_WEBGL1)) notifyError("Forcing WebGl v1 ");
@@ -202,4 +205,18 @@ export default function startUi(cfg)
     });
 
     gui.corePatch().logStartup("Init UI done");
+}
+
+function autoStartMcpServer()
+{
+    const opName = "Ops.Team.Lasers.Mcp";
+    if (gui.corePatch().getOpsByObjName(opName).length > 0) return;
+
+    gui.serverOps.loadOpDependencies(opName, () =>
+    {
+        undo.pause();
+        const op = gui.corePatch().addOp(opName);
+        if (op) gui.corePatch().deleteOp(op.id);
+        undo.resume();
+    });
 }

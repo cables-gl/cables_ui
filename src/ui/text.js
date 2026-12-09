@@ -291,6 +291,9 @@ export const GuiText =
         "title_maximizerenderer": "Maximize renderer on start",
         "subtitle_maximizerenderer": "",
 
+        "title_autostartMcp": "Auto start mcp server",
+        "subtitle_autostartMcp": "",
+
         "title_transparentpopout": "Transparent popout canvas",
         "subtitle_transparentpopout": "Open popout and external canvas as transparent window",
 

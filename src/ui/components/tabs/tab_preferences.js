@@ -126,6 +126,7 @@ export default class Preferences
         this.setSwitchValue("openfullscreen", userSettings.get(UserSettings.PREF_OPENFULLSCREEN) || false);
         this.setSwitchValue("maximizerenderer", userSettings.get(UserSettings.PREF_MAXIMIZERENDERER) || false);
         this.setSwitchValue("transparentpopout", userSettings.get(UserSettings.PREF_TRANSPARENTPOPOUT) || false);
+        this.setSwitchValue("autostartMcp", userSettings.get(UserSettings.PREF_AUTOSTART_MCP) || false);
 
         this.setInputValue("authorName", userSettings.get(UserSettings.PREF_AUTHOR_NAME) || "");
         this.setInputValue("opLicense", userSettings.get(UserSettings.PREF_OP_LICENSE) || "");
