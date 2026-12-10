@@ -131,6 +131,7 @@ export default class Gui extends Events
 
     #oldCanvasWidth = 0;
     #oldCanvasHeight = 0;
+    #creatingLogTab = false;
     #oldRightPanelWidth = 300;
 
     /** @type {UiPatch} */
@@ -586,7 +587,14 @@ export default class Gui extends Events
 
     showBottomTabs()
     {
-        if (!this.logTab) this.logTab = new LogTab(this.bottomTabs);
+        if (this.#creatingLogTab) return;
+        if (!this.logTab)
+        {
+            // creating the tab switches tabs, an error logged there would create the tab again endlessly
+            this.#creatingLogTab = true;
+            try { this.logTab = new LogTab(this.bottomTabs); }
+            finally { this.#creatingLogTab = false; }
+        }
 
         if (!this.bottomTabPanel.isVisible())
         {
