@@ -1135,7 +1135,7 @@ export default class PatchView extends Events
             if (this._p.ops[i] && this._p.ops[i].uiAttribs && this._p.ops[i].uiAttribs.selected)
                 ops.push(/** @type {UiOp} */ (this._p.ops[i]));
 
-        if (this.patchRenderer.getKeyNav().active && this.patchRenderer.getKeyNav().getCurrentOp())ops.push(this.patchRenderer.getKeyNav().getCurrentOp());
+        if (this.patchRenderer && this.patchRenderer.getKeyNav().active && this.patchRenderer.getKeyNav().getCurrentOp())ops.push(this.patchRenderer.getKeyNav().getCurrentOp());
 
         perf.finish();
 
