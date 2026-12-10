@@ -1021,10 +1021,9 @@ class UiOp extends Op
         for (let ipi = 0; ipi < this.portsIn.length; ipi++)
         {
             const p = /** @type {UiPort} */ (this.portsIn[ipi]);
-            // p.set = p._onSetProfiling;
+            if (!p._onTriggeredProfiling) continue;
             p._onTriggered = p._onTriggeredProfiling;
             p.set = p._onSetProfiling;
-            // p.setValue = p._onSetProfiling;
         }
     }
 }

@@ -101,33 +101,15 @@ class UiPort extends Port
         this.op.patch.profiler.add("port", null);
     }
 
-    _onTriggeredProfiling() // used in editor: profiler tab
+    /**
+     * used in editor: profiler tab
+     * @param {string} [name]
+     */
+    _onTriggeredProfiling(name)
     {
-        if (this.op.enabled && this.onTriggered)
-        {
-            // if (this.op.patch.debuggerEnabled)
-            // {
-            //     console.log();
-            //     this.op.patch.emitEvent("debuggerstep",
-            //         {
-            //             "opname": this.op.name,
-            //             "opid": this.op.id,
-            //             "portname": this.name,
-            //             "log": this.op.name + " - triggered " + this.name,
-            //             "exec": () =>
-            //             {
-            //                 this.onTriggered();
-            //             }
-
-            //         });
-            //     return;
-
-            // }
-
-            this.op.patch.profiler.add("port", this);
-            this.onTriggered();
-            this.op.patch.profiler.add("port", null);
-        }
+        this.op.patch.profiler.add("port", this);
+        super._onTriggered(name);
+        this.op.patch.profiler.add("port", null);
     }
 
 }
