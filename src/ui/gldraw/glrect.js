@@ -566,7 +566,10 @@ export default class GlRect extends Events
         const isHovered = this.#hovering;
         let hoverChanged = false;
 
-        if (this.#rectInstancer.hoverWhenButton || button == 0)
+        // pressed on this rect: keep hover so the drag starts even if a slow frame lets the mouse leave it before the first move
+        const dragPending = button == 1 && isHovered && !this.#isDragging && this.#rectInstancer.allowDragging;
+
+        if ((this.#rectInstancer.hoverWhenButton && !dragPending) || button == 0)
         {
             const hovering = this.isPointInside(x, y) && !this.#rectInstancer.isRectOccluded?.(this);
 
