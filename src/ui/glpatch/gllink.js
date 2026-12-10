@@ -39,6 +39,9 @@ export default class GlLink
     #cable;
     #visible;
 
+    /** @type {import("cables-shared-client/src/eventlistener.js").EventListener[]} */
+    #orderListeners = [];
+
     /** @type {Link} */
     #link;
 
@@ -731,30 +734,13 @@ export default class GlLink
         if (!this.addedOrderListeners)
         {
             this.addedOrderListeners = true;
-            if (this.#glOpIn) this.#glOpIn.op.on(GlPort.EVENT_GLPORTORDER_CHANGED, () =>
-            {
-                this.update();
-            });
-            if (this.#glOpOut) this.#glOpOut.op.on(GlPort.EVENT_GLPORTORDER_CHANGED, () =>
-            {
-                this.update();
-            });
-
-            if (this._subPatchOp) this._subPatchOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, () =>
-            {
-                this.#log.log("this._subPatchOp --- glport order changed!@!!");
-                this.update();
-            });
-
-            if (this._subPatchInputOp) this._subPatchInputOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, () =>
-            {
-                this.update();
-            });
-
-            if (this._subPatchOutputOp) this._subPatchOutputOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, () =>
-            {
-                this.update();
-            });
+            const update = () => { this.update(); };
+            this.#orderListeners = [];
+            if (this.#glOpIn) this.#orderListeners.push(this.#glOpIn.op.on(GlPort.EVENT_GLPORTORDER_CHANGED, update));
+            if (this.#glOpOut) this.#orderListeners.push(this.#glOpOut.op.on(GlPort.EVENT_GLPORTORDER_CHANGED, update));
+            if (this._subPatchOp) this.#orderListeners.push(this._subPatchOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, update));
+            if (this._subPatchInputOp) this.#orderListeners.push(this._subPatchInputOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, update));
+            if (this._subPatchOutputOp) this.#orderListeners.push(this._subPatchOutputOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, update));
         }
 
         this.#glOpIn.updateVisible();
@@ -771,6 +757,9 @@ export default class GlLink
 
     dispose()
     {
+        for (const l of this.#orderListeners) l.remove();
+        this.#orderListeners = [];
+
         if (this.#glOpOut) this.#glOpOut.removeLink(this._id);
         if (this.#glOpIn) this.#glOpIn.removeLink(this._id);
 
