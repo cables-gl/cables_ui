@@ -177,6 +177,7 @@ export class GlTimeline extends Events
 
     /** @type {HTMLElement} */
     tlTimeScrollContainer;
+    #scrollY = 0;
     #clipboardKeys;
     #spacePressed = false;
 
@@ -345,6 +346,9 @@ export class GlTimeline extends Events
         this.tlTimeScrollContainer.style.top = this.getFirstLinePosyCSS() + "px";
 
         cgl.canvas.parentElement.appendChild(this.tlTimeScrollContainer);
+
+        // reading scrollTop every frame forces a layout whenever the dom changed
+        this.tlTimeScrollContainer.addEventListener("scroll", () => { this.#scrollY = this.tlTimeScrollContainer.scrollTop; }, { "passive": true });
 
         cgl.canvas.parentElement.classList.add("tlContainer");
 
@@ -1657,9 +1661,11 @@ export class GlTimeline extends Events
 
     initSoon()
     {
-        clearTimeout(this.initTimeout);
+        // called for every op while a patch loads, re-arming a timer each time is expensive
+        if (this.initTimeout) return;
         this.initTimeout = setTimeout(() =>
         {
+            this.initTimeout = null;
             this.init();
         }, 100);
     }
@@ -1750,7 +1756,7 @@ export class GlTimeline extends Events
 
     getScrollY()
     {
-        return this.tlTimeScrollContainer.scrollTop;
+        return this.#scrollY;
     }
 
     getFirstLinePosyCSS()

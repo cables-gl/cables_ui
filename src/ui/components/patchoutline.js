@@ -38,6 +38,7 @@ export default class PatchOutline extends Events
         this.query = new patchStructureQuery();
 
         this._listeningSubs = false;
+        this._insertSoonTimeout = null;
         this._subTree = new TreeView();
 
         this._subTree.on("threedots_click",
@@ -135,23 +136,20 @@ export default class PatchOutline extends Events
         if (!this._listeningSubs)
         {
             this._listeningSubs = true;
-            gui.corePatch().on("subpatchesChanged", () =>
+            // loading a patch emits subpatchesChanged for every op, rebuild the tree only once
+            const insertSoon = () =>
             {
-                if (this.isCurrentlyVisible())
-                    this.insert();
-            });
+                if (this._insertSoonTimeout) return;
+                this._insertSoonTimeout = setTimeout(() =>
+                {
+                    this._insertSoonTimeout = null;
+                    if (this.isCurrentlyVisible()) this.insert();
+                }, 0);
+            };
 
-            gui.on("multiUserSubpatchChanged", (_clientId, _subPatch) =>
-            {
-                if (this.isCurrentlyVisible())
-                    this.insert();
-            });
-
-            gui.on("netClientRemoved", (msg) =>
-            {
-                if (this.isCurrentlyVisible())
-                    this.insert();
-            });
+            gui.corePatch().on("subpatchesChanged", insertSoon);
+            gui.on("multiUserSubpatchChanged", insertSoon);
+            gui.on("netClientRemoved", insertSoon);
         }
 
         let html = "<h3>Patch Outline</h3>";
