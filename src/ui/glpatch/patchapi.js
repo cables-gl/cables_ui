@@ -29,7 +29,6 @@ export default class GlPatchAPI
         this._glPatch.patchAPI = this;
         this._flowvisStartFrame = 0;
         this._currentFlowMode = -1;
-        this._updateCounter = 0;
 
         this._patch.on(Patch.EVENT_OP_ADDED, this._onAddOp.bind(this));
         this._patch.on(Patch.EVENT_OP_DELETED, this._onDeleteOp.bind(this));
@@ -114,67 +113,69 @@ export default class GlPatchAPI
         if (this._glPatch.frameCount % GlPatchAPI.FLOW_UPDATE_FRAMES != 0) return;
         const patchFrame = this._patch.getFrameNum() || 0;
 
-        const frames = this._glPatch.frameCount - this._flowvisStartFrame;
-
         const perf = gui.uiProfiler.start("[glpatch] update flow mode");
 
-        let numUpdates = Math.min(350, this._patch.ops.length);
+        // visible area in patch coords, computed once per update (cheaper than per-op isOnScreen checks)
+        const vb = this._glPatch.viewBox;
+        const tl = vb.screenToPatchCoord(0, 0);
+        const br = vb.screenToPatchCoord(vb.viewWidth, vb.viewHeight);
+        const inView = (glop) => { return glop && glop.visible && glop.x + glop.w >= tl[0] && glop.x <= br[0] && glop.y + glop.h >= tl[1] && glop.y <= br[1]; };
 
-        for (let ii = 0; ii < numUpdates; ii++)
+        for (let i = 0; i < this._patch.ops.length; i++)
         {
-            let i = (ii + this._updateCounter) % this._patch.ops.length;
             const op = this._patch.ops[i];
+            if (!op) continue;
+
             const glop = this._glPatch.getGlOp(op);
 
-            /*
-             * if (!glop.visible)
-             * {
-             *     numUpdates++;
-             *     if (numUpdates > this._patch.ops.length) break;
-             *     continue;
-             * }
-             */
-
-            if (op && op.portsIn && op.portsIn[0] && op.portsIn[0].activityCounterStartFrame == frameCount) continue;
-
-            if (op && op.portsOut)
+            // incoming cables from an op in view are visible even if this op is not
+            if (!glop || (!inView(glop) && !op.portsIn.some((p) => { return p.links.some((l) => { return inView(this._glPatch.getGlOp(l.portOut.op)); }); })))
+            {
+                // reset counters, otherwise activity accumulated while out of view shows up when it comes back
                 for (let ip = 0; ip < op.portsOut.length; ip++)
                 {
-                    op.portsOut[ip].apf = op.portsOut[ip].activityCounter / (frameCount - op.portsOut[ip].activityCounterStartFrame);
                     op.portsOut[ip].activityCounter = 0;
                     op.portsOut[ip].activityCounterStartFrame = frameCount;
                 }
-
-            if (op && op.portsIn)
-                for (let ip = 0; ip < op.portsIn.length; ip++)
-                {
-                    op.portsIn[ip].apf = op.portsIn[ip].activityCounter / (frameCount - op.portsIn[ip].activityCounterStartFrame);
-                    op.portsIn[ip].activityCounter = 0;
-                    op.portsIn[ip].activityCounterStartFrame = frameCount;
-                }
-
-            if (glop)
-            {
-                for (let ip = 0; ip < op.portsOut.length; ip++)
-                {
-                    const thePort = op.portsOut[ip];
-                    const glp = glop.getGlPort(thePort.name);
-                    if (glp)glp.setFlowModeActivity(thePort.activityCounter);
-                    thePort.activityCounter = 0;
-                }
-            }
-
-            if (op && op.portsIn)
                 for (let ip = 0; ip < op.portsIn.length; ip++)
                 {
                     const thePort = op.portsIn[ip];
                     thePort.activityCounter = 0;
-
-                    if (glop)
+                    thePort.activityCounterStartFrame = frameCount;
+                    for (let il = 0; il < thePort.links.length; il++)
                     {
-                        const glp = glop.getGlPort(thePort.name);
-                        if (glp)glp.setFlowModeActivity(thePort.activityCounter);
+                        thePort.links[il].activityCounter = 0;
+                        const glLink = this._glPatch.links[thePort.links[il].id];
+                        if (glLink) glLink.flowStartFrame = patchFrame;
                     }
+                }
+                continue;
+            }
+
+            if (op.portsIn && op.portsIn[0] && op.portsIn[0].activityCounterStartFrame == frameCount) continue;
+
+            if (op.portsOut)
+                for (let ip = 0; ip < op.portsOut.length; ip++)
+                {
+                    const thePort = op.portsOut[ip];
+                    thePort.apf = thePort.activityCounter / (frameCount - thePort.activityCounterStartFrame);
+                    thePort.activityCounter = 0;
+                    thePort.activityCounterStartFrame = frameCount;
+
+                    const glp = glop.getGlPort(thePort.name);
+                    if (glp)glp.setFlowModeActivity();
+                }
+
+            if (op.portsIn)
+                for (let ip = 0; ip < op.portsIn.length; ip++)
+                {
+                    const thePort = op.portsIn[ip];
+                    thePort.apf = thePort.activityCounter / (frameCount - thePort.activityCounterStartFrame);
+                    thePort.activityCounter = 0;
+                    thePort.activityCounterStartFrame = frameCount;
+
+                    const glp = glop.getGlPort(thePort.name);
+                    if (glp)glp.setFlowModeActivity();
 
                     for (let il = 0; il < thePort.links.length; il++)
                     {
@@ -210,13 +211,13 @@ export default class GlPatchAPI
                             else if (smoothCount >= 2) newClass = 2;
                         }
 
-                        glLink.setFlowModeActivity(newClass, thePort.get());
+                        // only fetch/serialize the port value if the activity class actually changes
+                        if (newClass != glLink._activity) glLink.setFlowModeActivity(newClass, thePort.get());
                         glLink.flowStartFrame = patchFrame;
                         link.activityCounter = 0;
                     }
                 }
         }
-        this._updateCounter += numUpdates;
         perf.finish();
     }
 
