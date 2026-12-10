@@ -130,6 +130,8 @@ export default class GlOp extends Events
     /** @type {import("cables/src/core/core_patch.js").OpUiAttribs } */
     opUiAttribs = {};
 
+    flowInView = false;
+
     /** @type {Object<string,GlLink>} */
     _links = {};
     _visPort = null;

@@ -30,6 +30,9 @@ export default class GlPatchAPI
         this._flowvisStartFrame = 0;
         this._currentFlowMode = -1;
 
+        /** @type {Set<Op>} */
+        this._flowOps = new Set();
+
         this._patch.on(Patch.EVENT_OP_ADDED, this._onAddOp.bind(this));
         this._patch.on(Patch.EVENT_OP_DELETED, this._onDeleteOp.bind(this));
         this._patch.on(Patch.EVENT_PATCHLOADEND, () => { this._glPatch.bringAreaChildsToFront(); });
@@ -121,9 +124,22 @@ export default class GlPatchAPI
         const br = vb.screenToPatchCoord(vb.viewWidth, vb.viewHeight);
         const inView = (glop) => { return glop && glop.visible && glop.x + glop.w >= tl[0] && glop.x <= br[0] && glop.y + glop.h >= tl[1] && glop.y <= br[1]; };
 
-        for (let i = 0; i < this._patch.ops.length; i++)
+        const subPatchOps = /** @type {import("../core_extend_patch.js").UiPatch} */ (this._patch).getSubPatchOps(this._glPatch.subPatch);
+        const candidates = new Set(subPatchOps);
+        for (const op of subPatchOps)
+            for (let ip = 0; ip < op.portsOut.length; ip++)
+                for (let il = 0; il < op.portsOut[ip].links.length; il++)
+                    candidates.add(op.portsOut[ip].links[il].portIn.op);
+
+        for (const op of this._flowOps)
         {
-            const op = this._patch.ops[i];
+            const glop = this._glPatch.getGlOp(op);
+            if (glop && !candidates.has(op)) glop.flowInView = false;
+        }
+        this._flowOps = candidates;
+
+        for (const op of candidates)
+        {
             if (!op) continue;
 
             const glop = this._glPatch.getGlOp(op);
@@ -131,6 +147,13 @@ export default class GlPatchAPI
             // incoming cables from an op in view are visible even if this op is not
             if (!glop || (!inView(glop) && !op.portsIn.some((p) => { return p.links.some((l) => { return inView(this._glPatch.getGlOp(l.portOut.op)); }); })))
             {
+                if (glop) glop.flowInView = false;
+                continue;
+            }
+
+            if (!glop.flowInView)
+            {
+                glop.flowInView = true;
                 // reset counters, otherwise activity accumulated while out of view shows up when it comes back
                 for (let ip = 0; ip < op.portsOut.length; ip++)
                 {
