@@ -2012,7 +2012,7 @@ export default class GlOp extends Events
                 for (const i in this._links) this._links[i].updateColor();
 
                 this.#glPatch._updateNumberOfSelectedOps();
-                this.#glPatch.selectOpId(this.#id);
+                if (s) this.#glPatch.selectOpId(this.#id);
             }
 
             this.updatePosition();
