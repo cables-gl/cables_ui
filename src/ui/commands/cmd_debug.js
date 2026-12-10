@@ -20,7 +20,8 @@ import GlTimelineDebugTab from "../components/tabs/tab_debugtimeline.js";
 import TabThreeDebug from "../components/tabs/tab_threedebug.js";
 import TestsTab from "../components/tabs/tab_tests.js";
 import OpExampleTestsTab from "../components/tabs/tab_opexampletests.js";
-import { OP_TESTS_PATCHLIST_ID } from "../tests/optests.js";
+import { OP_TESTS_PATCHLIST_ID, runLoadedPatchTests } from "../tests/optests.js";
+import { notify, notifyError } from "../elements/notification.js";
 
 const log = new Logger("CMD DEBUG");
 export { CmdDebug };
@@ -53,9 +54,15 @@ class CmdDebug
                 "icon": "command"
             },
             {
-                "cmd": "Run tests",
+                "cmd": "Run ui tests",
                 "category": "debug",
                 "func": CmdDebug.runTests,
+                "icon": "check"
+            },
+            {
+                "cmd": "Run tests in current patch",
+                "category": "debug",
+                "func": CmdDebug.runPatchTests,
                 "icon": "check"
             },
             {
@@ -305,6 +312,40 @@ class CmdDebug
     {
         new TestsTab(gui.mainTabs);
         gui.maintabPanel.show(true);
+    }
+
+    static async runPatchTests()
+    {
+        let cases = [];
+        let error = "";
+        try
+        {
+            cases = await runLoadedPatchTests(gui.corePatch());
+        }
+        catch (e)
+        {
+            error = e.message;
+        }
+
+        let passed = 0, failed = 0, knownBugs = 0;
+        const lines = [];
+        for (let i = 0; i < cases.length; i++)
+        {
+            passed += cases[i].numPassed;
+            failed += cases[i].numFailed;
+            knownBugs += cases[i].numKnownBugs;
+            for (let j = 0; j < cases[i].failed.length; j++) lines.push("FAIL " + cases[i].name + ": " + cases[i].failed[j]);
+            for (let j = 0; j < cases[i].knownBugs.length; j++) lines.push("known bug " + cases[i].name + ": " + cases[i].knownBugs[j]);
+        }
+
+        const summary = cases.length + " test cases, " + passed + " passed, " + failed + " failed, " + knownBugs + " known bugs";
+        if (error) lines.unshift(error);
+        lines.unshift(summary);
+
+        if (error || failed) notifyError(error || summary);
+        else notify(summary);
+        log.log(lines.join("\n"));
+        return lines.join("\n");
     }
 
     static runOpExampleTests()

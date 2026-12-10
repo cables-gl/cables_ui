@@ -90,6 +90,30 @@ export function getTestPatches(listId, cb)
 }
 
 /**
+ * restarts all TestCase ops of an already loaded patch and waits for their results
+ * @param {Patch} patch
+ * @returns {Promise<TestCaseResult[]>}
+ */
+export async function runLoadedPatchTests(patch)
+{
+    const run = new TestRun();
+    run.start(patch);
+    try
+    {
+        const testCases = patch.getOpsByObjName("Ops.Team.Test.TestCase");
+        if (testCases.length == 0) throw new Error("no TestCase op in patch");
+        // _onTriggered fires the op's handler like the param panel button, trigger() only follows links
+        for (let i = 0; i < testCases.length; i++) testCases[i].getPortByName("Run Again")._onTriggered();
+        await run.wait();
+    }
+    finally
+    {
+        run.stop();
+    }
+    return run.getCases();
+}
+
+/**
  * @param {string} projectId
  * @returns {Promise<TestCaseResult[]>}
  */
