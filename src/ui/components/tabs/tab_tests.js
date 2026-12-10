@@ -1,166 +1,519 @@
-import { Logger, TalkerAPI, ele } from "cables-shared-client";
+import { Logger, ele } from "cables-shared-client";
 import Tab from "../../elements/tabpanel/tab.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
-import { gui } from "../../gui.js";
-import { platform } from "../../platform.js";
 import { editorSession } from "../../elements/tabpanel/editor_session.js";
 import { sendTestResults } from "../../tests/optests.js";
+import { TEST_SOURCES } from "../../tests/testsources.js";
+import { gui } from "../../gui.js";
 
-/** @type {import("../../tests/index.js")} - loaded when the tab opens, keeps mocha and chai out of the main bundle */
-let tests = null;
+const STATE_LABELS = { "pass": "pass", "fail": "fail", "knownbug": "known bug", "pending": "pending", "running": "running" };
 
+/**
+ * the same tab for all kinds of tests, a source from TEST_SOURCES lists the entries and runs them
+ */
 export default class TestsTab
 {
-    static TABSESSION_NAME = "tests";
-
     #log = new Logger("tests");
+    #filter = "";
+    #sourceName = "";
+
+    /** @type {import("../../tests/testsources.js").TestSource} */
+    #source = null;
     #tab = null;
     #listEle = null;
     #summaryEle = null;
+    #examples = [];
+    #rowEles = {};
+    #results = {};
     #running = false;
-    #numPassed = 0;
-    #numFailed = 0;
-    #numPending = 0;
+    #stop = false;
+    #current = 0;
+    #currentTitle = "";
+    #total = 0;
     #startTime = 0;
-    #failedTitles = [];
+    #commandIds = [];
 
     /**
      * @param {TabPanel} tabs
+     * @param {any} [data]
      */
-    constructor(tabs)
+    constructor(tabs, data = {})
     {
-        this.#tab = new Tab("Tests", { "icon": "check", "singleton": true, "padding": true });
+        this.#sourceName = data.source;
+        this.#source = TEST_SOURCES[data.source];
+
+        this.#tab = new Tab(this.#source.title, { "icon": "check", "singleton": true, "padding": true });
         if (tabs.addTab(this.#tab, true) != this.#tab) return;
 
-        editorSession.rememberOpenEditor(TestsTab.TABSESSION_NAME, "tests", {}, true);
+        this.#filter = data.filter || "";
+        this.#rememberSession();
         this.#tab.on(Tab.EVENT_CLOSE, () =>
         {
-            editorSession.remove(TestsTab.TABSESSION_NAME, "tests");
+            this.#stop = true;
+            this.#removeCommands();
+            editorSession.remove(this.#source.sessionName, this.#source.sessionName);
         });
 
-        this.#tab.addButton("Run all", () => { this.run(); });
-        this.#tab.addButton("Run failed", () => { this.runFailed(); });
-
-        this.#tab.html("<div class=\"tabContentScrollContainer testsTab\"><div class=\"testsSummary\"></div><div class=\"testsList\"></div></div>");
-        this.#summaryEle = this.#tab.contentEle.querySelector(".testsSummary");
-        this.#listEle = this.#tab.contentEle.querySelector(".testsList");
-
-        import("../../tests/index.js").then((m) =>
+        // buttons and commands (command palette, mcp) do the same, the commands exist as long as the tab is open
+        const title = this.#tab.title;
+        const actions = [
+            { "label": "Run all", "cmd": title + ": run all", "func": async () => { await this.run(this.#getFiltered()); return this.getReport(); } },
+            { "label": "Run failed", "cmd": title + ": run failed", "func": async () => { await this.runFailed(); return this.getReport(); } },
+            { "label": "Stop", "cmd": title + ": stop", "func": () => { this.#stop = true; return "stopping"; } },
+            { "label": "Randomize", "cmd": title + ": randomize", "func": () => { this.randomize(); return "randomized"; } },
+            { "cmd": title + ": report", "func": () => { return this.getReport(); } }
+        ];
+        for (let i = 0; i < actions.length; i++)
         {
-            tests = m;
-            tests.setup({ "gui": gui, "platform": platform, "TalkerAPI": TalkerAPI });
-            this.run();
-        });
+            if (actions[i].label) this.#tab.addButton(actions[i].label, actions[i].func);
+            this.#commandIds.push(gui.cmdPalette.addDynamic("debug", actions[i].cmd, actions[i].func, "check"));
+        }
+
+        this.#tab.html("<div class=\"tabContentScrollContainer testsTab\"><div class=\"testsSummary sticky\"></div><input class=\"medium info testsFilter\" type=\"search\" placeholder=\"filter\"/><table class=\"testsTable\"><thead><tr><th>Status</th><th>Test</th><th>Passed</th><th>Failed</th><th>Known Bugs</th><th>Asserts</th></tr></thead></table></div>");
+        this.#summaryEle = this.#tab.contentEle.querySelector(".testsSummary");
+        this.#listEle = this.#tab.contentEle.querySelector(".testsTable");
+
+        const filterEle = this.#tab.contentEle.querySelector(".testsFilter");
+        filterEle.value = this.#filter;
+        filterEle.addEventListener("input", () => { this.#setFilter(filterEle.value); });
+
+        this.#loadEntries();
     }
 
-    runFailed()
+    #loadEntries()
     {
-        if (this.#failedTitles.length == 0) return;
-        this.run("^(" + this.#failedTitles.map(escapeRegex).join("|") + ")$");
+        this.#source.load().then((entries) =>
+        {
+            this.#examples = entries;
+            this.#showEntries();
+        }).catch((e) => { this.#summaryEle.innerText = e.message; });
+    }
+
+    #showEntries()
+    {
+        for (let i = 0; i < this.#examples.length; i++) this.#addRow(this.#examples[i]);
+        this.#applyFilter();
+    }
+
+    #removeCommands()
+    {
+        for (let i = 0; i < this.#commandIds.length; i++) gui.cmdPalette.removeDynamic(this.#commandIds[i]);
+        this.#commandIds = [];
     }
 
     /**
-     * @param {string} [grep]
+     * text report of the current results, failing patches with their TestCases and failing asserts
+     * @returns {string}
      */
-    run(grep)
+    getReport()
     {
-        if (this.#running || !tests) return;
+        const examples = this.#getFiltered();
+        const lines = [];
+        let numPatches = 0;
+        let numFailedPatches = 0;
+        let numPassed = 0;
+        let numFailed = 0;
+        let numKnownBugs = 0;
+        let numPending = 0;
+
+        for (let i = 0; i < examples.length; i++)
+        {
+            const result = this.#results[examples[i].id];
+            if (!result || result.state == "pending" || result.state == "running")
+            {
+                numPending++;
+                continue;
+            }
+            numPatches++;
+            const failed = result.state == "fail";
+            if (failed) numFailedPatches++;
+            lines.push((failed ? "FAILED " : "ok     ") + examples[i].title + (examples[i].url ? " (" + examples[i].id + ")" : ""));
+            if (result.error) lines.push("  ERROR " + result.error.split("\n").join("\n  "));
+
+            const cases = result.testCases || [];
+            for (let j = 0; j < cases.length; j++)
+            {
+                const c = cases[j];
+                numPassed += c.numPassed;
+                numFailed += c.numFailed;
+                numKnownBugs += c.numKnownBugs || 0;
+                if (!failed) continue;
+                lines.push("  " + c.name + (c.done ? "" : " (NOT DONE)") + ": " + c.numPassed + " passed, " + c.numFailed + " failed, " + (c.numKnownBugs || 0) + " known bugs");
+                for (let k = 0; k < c.failed.length; k++) lines.push("    FAIL " + c.failed[k]);
+            }
+        }
+
+        let head = numPatches + " " + this.#source.entryName + ", " + numFailedPatches + " failed. asserts: " + numPassed + " passed, " + numFailed + " failed, " + numKnownBugs + " known bugs";
+        if (numPending) head += ", " + numPending + " not run";
+        if (this.#running) head += ", still running " + this.#current + "/" + this.#total;
+        lines.unshift(head);
+        return lines.join("\n");
+    }
+
+    #rememberSession()
+    {
+        editorSession.rememberOpenEditor(this.#source.sessionName, this.#source.sessionName, { "source": this.#sourceName, "filter": this.#filter }, true);
+    }
+
+    /**
+     * @param {string} filter
+     */
+    #setFilter(filter)
+    {
+        this.#filter = filter;
+        this.#rememberSession();
+        this.#applyFilter();
+    }
+
+    /**
+     * @param {import("../../tests/testsources.js").TestEntry} example
+     */
+    #matchesFilter(example)
+    {
+        const filter = this.#filter.toLowerCase();
+        if (!filter) return true;
+        return example.title.toLowerCase().includes(filter);
+    }
+
+    #getFiltered()
+    {
+        const examples = [];
+        for (let i = 0; i < this.#examples.length; i++)
+            if (this.#matchesFilter(this.#examples[i])) examples.push(this.#examples[i]);
+        return examples;
+    }
+
+    #applyFilter()
+    {
+        for (let i = 0; i < this.#examples.length; i++)
+        {
+            const rowEle = this.#rowEles[this.#examples[i].id];
+            if (this.#matchesFilter(this.#examples[i])) rowEle.classList.remove("hidden");
+            else rowEle.classList.add("hidden");
+        }
+        this.#updateSummary();
+    }
+
+    randomize()
+    {
+        if (this.#running) return;
+        for (let i = this.#examples.length - 1; i > 0; i--)
+        {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = this.#examples[i];
+            this.#examples[i] = this.#examples[j];
+            this.#examples[j] = tmp;
+        }
+        for (let i = 0; i < this.#examples.length; i++) this.#listEle.appendChild(this.#rowEles[this.#examples[i].id]);
+    }
+
+    async runFailed()
+    {
+        const failed = [];
+        const examples = this.#getFiltered();
+        for (let i = 0; i < examples.length; i++)
+            if (this.#results[examples[i].id] && this.#results[examples[i].id].state == "fail") failed.push(examples[i]);
+        return this.run(failed);
+    }
+
+    /**
+     * @param {import("../../tests/testsources.js").TestEntry[]} examples
+     */
+    async run(examples)
+    {
+        if (this.#running || examples.length == 0) return;
         this.#running = true;
-        this.#numPassed = 0;
-        this.#numFailed = 0;
-        this.#numPending = 0;
-        this.#failedTitles = [];
+        this.#stop = false;
+        this.#current = 0;
+        this.#total = examples.length;
         this.#startTime = performance.now();
-        this.#listEle.innerHTML = "";
+
+        for (let i = 0; i < examples.length; i++) this.#setResult(examples[i].id, "pending");
+
+        for (let i = 0; i < examples.length; i++)
+        {
+            if (this.#stop) break;
+            const example = examples[i];
+            this.#current = i + 1;
+            this.#currentTitle = example.title;
+            this.#setResult(example.id, "running");
+            try
+            {
+                // eslint-disable-next-line no-await-in-loop
+                const result = await this.#source.run(example);
+                if (result.state == "fail") this.#log.warn("failed:", example.title, result.error);
+                this.#setResult(example.id, result.state, result.error, result.testCases);
+            }
+            catch (e)
+            {
+                // e.g. the patch could not be loaded, the runners themselves do not throw
+                this.#log.warn("failed:", example.title, e.message);
+                this.#setResult(example.id, "fail", e.message, []);
+            }
+        }
+
+        this.#running = false;
         this.#updateSummary();
 
-        const runner = tests.run(grep ? new RegExp(grep) : null);
+        if (this.#source.sendResults) sendTestResults(this.#getDiscordReport(examples));
+    }
 
-        runner.on(tests.testEvents.EVENT_SUITE_BEGIN, (suite) =>
-        {
-            if (suite.root) return;
-            const suiteEle = document.createElement("div");
-            suiteEle.classList.add("testsSuite");
-            suiteEle.innerText = suite.fullTitle();
-            this.#listEle.appendChild(suiteEle);
-        });
+    /**
+     * @param {import("../../tests/testsources.js").TestEntry[]} examples
+     * @returns {string}
+     */
+    #getDiscordReport(examples)
+    {
+        const failedLines = [];
+        let numFailedPatches = 0;
+        let numPassed = 0;
+        let numFailed = 0;
+        let numKnownBugs = 0;
 
-        runner.on(tests.testEvents.EVENT_TEST_PASS, (test) =>
+        for (let i = 0; i < examples.length; i++)
         {
-            this.#numPassed++;
-            this.#addTest(test, "pass");
-        });
+            const result = this.#results[examples[i].id];
+            if (!result) continue;
+            const cases = result.testCases || [];
+            for (let j = 0; j < cases.length; j++)
+            {
+                numPassed += cases[j].numPassed;
+                numFailed += cases[j].numFailed;
+                numKnownBugs += cases[j].numKnownBugs || 0;
+            }
+            if (result.state != "fail") continue;
 
-        runner.on(tests.testEvents.EVENT_TEST_FAIL, (test, err) =>
-        {
-            this.#numFailed++;
-            this.#failedTitles.push(test.fullTitle());
-            this.#log.warn("failed:", test.fullTitle(), err.message);
-            this.#addTest(test, "fail", err);
-        });
+            numFailedPatches++;
+            if (examples[i].url) failedLines.push("🔴 **" + examples[i].title + "** [" + examples[i].id + "](<" + examples[i].url + ">)");
+            else failedLines.push("🔴 **" + examples[i].title + "**");
+            if (result.error) failedLines.push("> " + result.error.split("\n")[0]);
+            for (let j = 0; j < cases.length; j++)
+            {
+                const c = cases[j];
+                if (c.numFailed == 0 && c.done) continue;
+                failedLines.push("> " + c.name + (c.done ? "" : " (not finished)"));
+                for (let k = 0; k < c.failed.length; k++) failedLines.push("> - " + c.failed[k]);
+            }
+        }
 
-        runner.on(tests.testEvents.EVENT_TEST_PENDING, (test) =>
-        {
-            this.#numPending++;
-            this.#addTest(test, "pending");
-        });
+        const lines = [];
+        if (numFailedPatches == 0) lines.push("🟢 **" + this.#tab.title + "**: all " + examples.length + " " + this.#source.entryName + " passed");
+        else lines.push("🔴 **" + this.#tab.title + "**: " + numFailedPatches + " of " + examples.length + " " + this.#source.entryName + " failed");
+        let asserts = "asserts: " + numPassed + " passed · " + numFailed + " failed";
+        if (numKnownBugs) asserts += " · 🟡 " + numKnownBugs + " known bugs";
+        if (this.#stop) asserts += " · stopped";
+        lines.push(asserts);
+        if (failedLines.length) lines.push("", ...failedLines);
+        return lines.join("\n");
+    }
 
-        runner.on(tests.testEvents.EVENT_RUN_END, () =>
+    /**
+     * @param {import("../../tests/testsources.js").TestEntry} example
+     */
+    #addRow(example)
+    {
+        const bodyEle = document.createElement("tbody");
+        bodyEle.classList.add("testsTest");
+        this.#listEle.appendChild(bodyEle);
+        this.#rowEles[example.id] = bodyEle;
+        this.#renderRows(example, "", "", null);
+    }
+
+    /**
+     * @param {string} id
+     */
+    #getExample(id)
+    {
+        for (let i = 0; i < this.#examples.length; i++)
+            if (this.#examples[i].id == id) return this.#examples[i];
+        return null;
+    }
+
+    /**
+     * @param {string} id
+     * @param {string} state
+     * @param {string} [errorText]
+     * @param {import("../../tests/testrunner.js").TestCaseResult[]} [testCases]
+     */
+    #setResult(id, state, errorText, testCases)
+    {
+        this.#results[id] = { "state": state, "error": errorText, "numKnownBugs": countKnownBugs(testCases), "testCases": testCases || [] };
+        this.#renderRows(this.#getExample(id), state, errorText, testCases);
+
+        this.#updateSummary();
+    }
+
+    /**
+     * @param {import("../../tests/testsources.js").TestEntry} example
+     * @param {string} state
+     * @param {string} errorText
+     * @param {import("../../tests/testrunner.js").TestCaseResult[]} testCases
+     */
+    #renderRows(example, state, errorText, testCases)
+    {
+        const bodyEle = this.#rowEles[example.id];
+        bodyEle.innerHTML = "";
+
+        let numPassed = 0;
+        let numFailed = 0;
+        let numKnownBugs = 0;
+        if (testCases)
         {
-            this.#running = false;
-            this.#updateSummary();
-            const summary = this.#numPassed + " passed, " + this.#numFailed + " failed, " + this.#numPending + " pending";
-            this.#log.log(summary);
-            let msg = (this.#numFailed ? "🔴" : "🟢") + " **Tests**: " + this.#numPassed + " passed · " + this.#numFailed + " failed";
-            if (this.#numPending) msg += " · " + this.#numPending + " pending";
-            if (this.#failedTitles.length) msg += "\n\n" + this.#failedTitles.map((title) => { return "🔴 " + title; }).join("\n");
-            sendTestResults(msg);
-        });
+            for (let i = 0; i < testCases.length; i++)
+            {
+                numPassed += testCases[i].numPassed;
+                numFailed += testCases[i].numFailed;
+                numKnownBugs += testCases[i].numKnownBugs || 0;
+            }
+        }
+
+        let displayState = state;
+        if (state == "pass" && numKnownBugs > 0) displayState = "knownbug";
+
+        const titleEle = document.createElement("a");
+        titleEle.innerText = example.title;
+        ele.clickable(titleEle, () => { this.run([example]); });
+
+        const testEle = document.createElement("span");
+        testEle.append(titleEle);
+        if (example.url)
+        {
+            const linkEle = document.createElement("a");
+            linkEle.classList.add("link");
+            linkEle.innerText = example.id;
+            ele.clickable(linkEle, () => { window.open(example.url, "_blank"); });
+            testEle.append(" (", linkEle, ")");
+        }
+
+        const rowEle = createRow("testsPatchRow", displayState, testEle, testCases ? [numPassed, numFailed, numKnownBugs] : null);
+        bodyEle.appendChild(rowEle);
+
+        if (testCases)
+        {
+            for (let i = 0; i < testCases.length; i++)
+            {
+                const testCase = testCases[i];
+                const caseKnownBugs = testCase.numKnownBugs || 0;
+                let caseState = "pass";
+                if (caseKnownBugs > 0) caseState = "knownbug";
+                if (testCase.numFailed > 0 || !testCase.done) caseState = "fail";
+
+                let name = testCase.name;
+                if (!testCase.done) name += ", not finished";
+                bodyEle.appendChild(createRow("testsCaseRow", caseState, name, [testCase.numPassed, testCase.numFailed, caseKnownBugs]));
+
+                for (let j = 0; j < testCase.failed.length; j++) bodyEle.appendChild(createDetailRow("testsAssertFail", testCase.failed[j]));
+                for (let j = 0; j < (testCase.knownBugs || []).length; j++) bodyEle.appendChild(createDetailRow("testsAssertKnownBug", testCase.knownBugs[j]));
+            }
+        }
+
+        if (errorText)
+        {
+            const errEle = document.createElement("pre");
+            errEle.classList.add("testsError");
+            errEle.innerText = errorText;
+            bodyEle.appendChild(createDetailRow("testsErrorRow", errEle));
+        }
     }
 
     #updateSummary()
     {
-        let html = "";
-        if (this.#running) html += "running... ";
-        html += "<span class=\"pass\">" + this.#numPassed + " passed</span> ";
-        html += "<span class=\"fail\">" + this.#numFailed + " failed</span> ";
-        if (this.#numPending) html += this.#numPending + " pending ";
-        if (!this.#running) html += "in " + Math.round(performance.now() - this.#startTime) + "ms";
-        this.#summaryEle.innerHTML = html;
-    }
-
-    /**
-     * @param {any} test
-     * @param {string} state
-     * @param {Error} [err]
-     */
-    #addTest(test, state, err)
-    {
-        const testEle = document.createElement("div");
-        testEle.classList.add("testsTest", state);
-
-        const titleEle = document.createElement("a");
-        titleEle.innerText = test.title;
-        if (test.duration) titleEle.innerText += " (" + test.duration + "ms)";
-        ele.clickable(titleEle, () => { this.run("^" + escapeRegex(test.fullTitle()) + "$"); });
-        testEle.appendChild(titleEle);
-
-        if (err)
+        let numPassed = 0;
+        let numFailed = 0;
+        let numKnownBugs = 0;
+        const examples = this.#getFiltered();
+        for (let i = 0; i < examples.length; i++)
         {
-            const errEle = document.createElement("pre");
-            errEle.innerText = err.stack || err.message || String(err);
-            testEle.appendChild(errEle);
+            const result = this.#results[examples[i].id];
+            if (!result) continue;
+            if (result.state == "pass") numPassed++;
+            if (result.state == "fail") numFailed++;
+            numKnownBugs += result.numKnownBugs;
         }
 
-        this.#listEle.appendChild(testEle);
-        this.#updateSummary();
+        let html = examples.length + (" " + this.#source.entryName + " ");
+        if (this.#running) html += "running " + this.#current + "/" + this.#total + "... ";
+        html += "<span class=\"pass\">" + numPassed + " passed</span> ";
+        html += "<span class=\"fail\">" + numFailed + " failed</span> ";
+        if (numKnownBugs > 0) html += "<span class=\"knownbug\">" + numKnownBugs + " known bugs</span> ";
+        if (!this.#running && this.#startTime) html += "in " + Math.round((performance.now() - this.#startTime) / 1000) + "s";
+        if (this.#running)
+        {
+            const titleEle = document.createElement("div");
+            titleEle.classList.add("testsCurrent");
+            titleEle.innerText = this.#currentTitle;
+            html += titleEle.outerHTML;
+            html += "<div class=\"testsProgress\"><div style=\"width:" + (100 * (this.#current - 1) / this.#total) + "%\"></div></div>";
+        }
+        this.#summaryEle.innerHTML = html;
     }
 }
 
 /**
- * @param {string} str
+ * @param {import("../../tests/testrunner.js").TestCaseResult[]} [testCases]
  */
-function escapeRegex(str)
+function countKnownBugs(testCases)
 {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let num = 0;
+    if (!testCases) return num;
+    for (let i = 0; i < testCases.length; i++) num += testCases[i].numKnownBugs || 0;
+    return num;
+}
+
+/**
+ * @param {string} className
+ * @param {string} state
+ * @param {string|HTMLElement} content
+ * @param {number[]} counts
+ */
+function createRow(className, state, content, counts)
+{
+    const rowEle = document.createElement("tr");
+    rowEle.classList.add(className);
+    if (state) rowEle.classList.add(state);
+
+    const statusEle = document.createElement("td");
+    statusEle.classList.add("testsStatus");
+    if (state) statusEle.classList.add(state);
+    statusEle.innerText = STATE_LABELS[state] || "";
+    rowEle.appendChild(statusEle);
+
+    const testEle = document.createElement("td");
+    testEle.append(content);
+    rowEle.appendChild(testEle);
+
+    const countClasses = ["", "fail", "knownbug"];
+    for (let i = 0; i < 3; i++)
+    {
+        const countEle = document.createElement("td");
+        countEle.classList.add("testsCount");
+        if (counts)
+        {
+            countEle.innerText = String(counts[i]);
+            if (countClasses[i] && counts[i] > 0) countEle.classList.add(countClasses[i]);
+        }
+        rowEle.appendChild(countEle);
+    }
+
+    const totalEle = document.createElement("td");
+    totalEle.classList.add("testsCount");
+    if (counts) totalEle.innerText = String(counts[0] + counts[1] + counts[2]);
+    rowEle.appendChild(totalEle);
+    return rowEle;
+}
+
+/**
+ * @param {string} className
+ * @param {string|HTMLElement} content
+ */
+function createDetailRow(className, content)
+{
+    const rowEle = document.createElement("tr");
+    rowEle.classList.add(className);
+    rowEle.appendChild(document.createElement("td"));
+    const cellEle = document.createElement("td");
+    cellEle.colSpan = 5;
+    cellEle.append(content);
+    rowEle.appendChild(cellEle);
+    return rowEle;
 }

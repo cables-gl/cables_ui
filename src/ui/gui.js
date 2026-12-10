@@ -55,7 +55,7 @@ import { CmdPatch } from "./commands/cmd_patch.js";
 import { CmdRenderer } from "./commands/cmd_renderer.js";
 import { CmdUi } from "./commands/cmd_ui.js";
 import TestsTab from "./components/tabs/tab_tests.js";
-import OpExampleTestsTab from "./components/tabs/tab_opexampletests.js";
+import { TEST_SOURCES } from "./tests/testsources.js";
 import { CmdTimeline } from "./commands/cmd_timeline.js";
 import { GuiText } from "./text.js";
 import { setUpTheme } from "./theme.js";
@@ -163,9 +163,8 @@ export default class Gui extends Events
 
         editorSession.addListener(Gui.TABSESSION_NAME_PATCHSETTINGS, () => { this.showSettings(); });
         editorSession.addListener(CmdUi.TABSESSION_NAME_BUILDINFO, () => { CmdUi.showBuildInfo(); });
-        editorSession.addListener(TestsTab.TABSESSION_NAME, () => { new TestsTab(this.mainTabs); });
-        editorSession.addListener(OpExampleTestsTab.TABSESSION_NAME, (name, data) => { new OpExampleTestsTab(this.mainTabs, data); });
-        editorSession.addListener(OpExampleTestsTab.TABSESSION_NAME_OPTESTS, (name, data) => { new OpExampleTestsTab(this.mainTabs, data); });
+        for (const sourceName in TEST_SOURCES)
+            editorSession.addListener(TEST_SOURCES[sourceName].sessionName, (name, data) => { new TestsTab(this.mainTabs, { ...data, "source": sourceName }); });
         editorSession.addListener(Profiler.TABSESSION_NAME, () => { new Profiler(this.mainTabs); });
         editorSession.addListener(TabProfilerMemory.NAME, () => { new TabProfilerMemory(this.mainTabs); });
         editorSession.addListener(TabDebugger.TABSESSION_NAME, () => { new TabDebugger(this.mainTabs); });

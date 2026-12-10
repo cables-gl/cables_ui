@@ -60,6 +60,15 @@ function run(grep)
     return mocha.run();
 }
 
+/**
+ * titles of the top level suites, call setup first
+ * @returns {string[]}
+ */
+function getSuites()
+{
+    return mocha.suite.suites.map((suite) => { return suite.title; });
+}
+
 const testEvents = mocha.constructor.Runner.constants;
 
-export { setup, run, testEvents };
+export { setup, run, getSuites, testEvents };
