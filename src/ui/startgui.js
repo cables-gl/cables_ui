@@ -56,7 +56,8 @@ export default function startUi(cfg)
             gui.bind(() =>
             {
                 incrementStartup();
-                platform.initRouting(() =>
+                // the patch loads only after the mcp server is listening, a client that reconnects during a long patch load waits instead of being refused
+                autoStartMcpServer(() => { platform.initRouting(() =>
                 {
                     if (!gui.project()) return;
                     incrementStartup();
@@ -122,8 +123,6 @@ export default function startUi(cfg)
                     gui.maintabPanel.init();
 
                     gui.corePatch().logStartup("finished loading cables");
-
-                    if (platform.isElectron() && userSettings.get(UserSettings.PREF_AUTOSTART_MCP)) autoStartMcpServer();
 
                     setTimeout(() =>
                     {
@@ -198,7 +197,7 @@ export default function startUi(cfg)
                         gui.emitEvent(Gui.EVENT_UILOADED);
 
                     }, 100);
-                });
+                }); });
 
             });
         });
@@ -207,16 +206,20 @@ export default function startUi(cfg)
     gui.corePatch().logStartup("Init UI done");
 }
 
-function autoStartMcpServer()
+/**
+ * @param {Function} cb
+ */
+function autoStartMcpServer(cb)
 {
-    const opName = "Ops.Team.Lasers.Mcp";
-    if (gui.corePatch().getOpsByObjName(opName).length > 0) return;
+    if (!platform.isElectron() || !userSettings.get(UserSettings.PREF_AUTOSTART_MCP)) return cb();
 
+    const opName = "Ops.Team.Lasers.Mcp";
     gui.serverOps.loadOpDependencies(opName, () =>
     {
         undo.pause();
         const op = gui.corePatch().addOp(opName);
         if (op) gui.corePatch().deleteOp(op.id);
         undo.resume();
+        cb();
     });
 }

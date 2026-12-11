@@ -1,6 +1,6 @@
 import { Logger, ele, Events } from "cables-shared-client";
 
-import { Op, Port, utils } from "cables";
+import { Op, Patch, Port, utils } from "cables";
 import { getHandleBarHtml } from "../../utils/handlebars.js";
 import { GuiText } from "../../text.js";
 import { PortHtmlGenerator } from "./op_params_htmlgen.js";
@@ -259,6 +259,7 @@ class OpParampanel extends Events
             gui.corePatch().on("subpatchesChanged", () => { gui.bookmarks.needRefreshSubs = true; this._startedGlobalListeners = true; if (!this._currentOp) gui.patchParamPanel.show(true); });
             gui.corePatch().on("subpatchCreated", () => { gui.bookmarks.needRefreshSubs = true; this._startedGlobalListeners = true; if (!this._currentOp) gui.patchParamPanel.show(true); });
             gui.corePatch().on("patchLoadEnd", () => { gui.bookmarks.needRefreshSubs = true; this._startedGlobalListeners = true; if (!this._currentOp) gui.patchParamPanel.show(true); });
+            gui.corePatch().on(Patch.EVENT_OP_DELETED, (deletedOp, reloadingOp) => { if (!reloadingOp && deletedOp == this._currentOp) gui.patchView.showDefaultPanel(); });
         }
 
         if (this.reloadListener)
