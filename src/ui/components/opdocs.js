@@ -15,6 +15,11 @@ export default class OpDocs
 {
     #log = new Logger("OpDocs");
 
+    /** @type {Object<string, Map<string, import("cables-shared-client").OpDoc>>} */
+    #index = {};
+    #indexedDocs = null;
+    #indexedLength = 0;
+
     constructor()
     {
 
@@ -274,13 +279,8 @@ export default class OpDocs
     getOpDocByName(opName)
     {
         if (!opName) return null;
-        for (let i = 0; i < this._opDocs.length; i++)
-        {
-            if (this._opDocs[i].name === opName)
-            {
-                return this._opDocs[i];
-            }
-        }
+        const opDoc = this.findOpDoc("name", opName);
+        if (opDoc) return opDoc;
         for (let i = 0; i < this._extensions.length; i++)
         {
             if (this._extensions[i].name === opName)
@@ -306,7 +306,7 @@ export default class OpDocs
      */
     getOpDocById(opId)
     {
-        let doc = this._opDocs.find((d) => { return d.id == opId; });
+        let doc = this.findOpDoc("id", opId);
         if (doc) return doc;
 
         doc = this._extensions.find((d) => { return d.id == opId; });
@@ -316,6 +316,35 @@ export default class OpDocs
         if (doc) return doc;
 
         return null;
+    }
+
+    /**
+     * first op doc whose field equals value, like _opDocs.find() but indexed
+     * @param {"id"|"name"|"objName"} field
+     * @param {string} value
+     * @returns {import("cables-shared-client").OpDoc}
+     */
+    findOpDoc(field, value)
+    {
+        // getAll() hands out the array and callers splice it, a changed length means the index is stale
+        if (this.#indexedDocs !== this._opDocs || this.#indexedLength !== this._opDocs.length)
+        {
+            this.#index = {};
+            this.#indexedDocs = this._opDocs;
+            this.#indexedLength = this._opDocs.length;
+        }
+
+        let map = this.#index[field];
+        if (!map)
+        {
+            map = this.#index[field] = new Map();
+            for (let i = 0; i < this._opDocs.length; i++)
+            {
+                const key = this._opDocs[i][field];
+                if (key !== undefined && !map.has(key)) map.set(key, this._opDocs[i]);
+            }
+        }
+        return map.get(value) || null;
     }
 
     /**

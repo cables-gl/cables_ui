@@ -2056,12 +2056,11 @@ export default class ServerOps
     isLoaded(op)
     {
         const perf = gui.uiProfiler.start("[opsserver] isloaded");
-        const opDocs = gui.opDocs.getOpDocs();
         const opIdentifier = this.getOpIdentifier(op);
         // FIXME: this is very convoluted since opdocs have .id and .name but projectops have .opId and .objName and the likes...unify some day :/
-        let foundOp = opDocs.find((loadedOp) => { return loadedOp.id === opIdentifier; });
-        if (!foundOp) foundOp = opDocs.find((loadedOp) => { return loadedOp.objName === opIdentifier; });
-        if (!foundOp) foundOp = opDocs.find((loadedOp) => { return loadedOp.name === opIdentifier; });
+        let foundOp = gui.opDocs.findOpDoc("id", opIdentifier);
+        if (!foundOp) foundOp = gui.opDocs.findOpDoc("objName", opIdentifier);
+        if (!foundOp) foundOp = gui.opDocs.findOpDoc("name", opIdentifier);
         if (!foundOp) foundOp = this.#opDocs.find((loadedOp) => { return loadedOp.id === opIdentifier; });
         if (!foundOp) foundOp = this.#opDocs.find((loadedOp) => { return op.objName && loadedOp.objName === opIdentifier; });
         if (!foundOp) foundOp = this.#opDocs.find((loadedOp) => { return op.name && loadedOp.name === opIdentifier; });
