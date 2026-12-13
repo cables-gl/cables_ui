@@ -167,6 +167,12 @@ export default class GlOp extends Events
     /** @type {Boolean} */
     #wasInCurrentSubpatch = false;
 
+    /** @type {Boolean} */
+    #titlePending = false;
+
+    /** @type {string} */
+    #pendingTitle = undefined;
+
     /** @type {UiOp} */
     #op;
 
@@ -287,6 +293,12 @@ export default class GlOp extends Events
 
         this.#wasInCurrentSubpatch = true;
 
+        if (this.#titlePending)
+        {
+            this.#titlePending = false;
+            this.setTitle(this.#pendingTitle);
+        }
+
         this._storageChanged();
         this.refreshPorts();
 
@@ -319,6 +331,8 @@ export default class GlOp extends Events
     }
 
     get objName() { return this._objName; }
+
+    get wasInCurrentSubpatch() { return this.#wasInCurrentSubpatch; }
 
     get glPatch() { return this.#glPatch; }
 
@@ -759,10 +773,18 @@ export default class GlOp extends Events
      */
     setTitle(title, textWriter)
     {
+        if (textWriter) this.#textWriter = textWriter;
+
+        if (!this.#wasInCurrentSubpatch)
+        {
+            this.#titlePending = true;
+            this.#pendingTitle = title;
+            return;
+        }
+
         const perf = gui.uiProfiler.start("[glop] set title");
 
         if (!title) title = this.#op.getTitle();
-        if (textWriter) this.#textWriter = textWriter;
         if (title === undefined)title = "";
 
         if (

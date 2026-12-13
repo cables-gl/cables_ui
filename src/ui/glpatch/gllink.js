@@ -398,7 +398,7 @@ export default class GlLink
 
         // this._cable.visible =
         // this._visible = (this._cable.subPatch == sub || (this._cableSub && this._cableSub.subPatch == sub));
-        this._updatePosition();
+        if (this.#glOpIn.wasInCurrentSubpatch || this.#glOpOut.wasInCurrentSubpatch) this._updatePosition();
     }
 
     /**
@@ -742,6 +742,8 @@ export default class GlLink
             if (this._subPatchInputOp) this.#orderListeners.push(this._subPatchInputOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, update));
             if (this._subPatchOutputOp) this.#orderListeners.push(this._subPatchOutputOp.on(GlPort.EVENT_GLPORTORDER_CHANGED, update));
         }
+
+        if (!this.#glOpIn.wasInCurrentSubpatch && !this.#glOpOut.wasInCurrentSubpatch) return;
 
         this.#glOpIn.updateVisible();
         this.#glOpOut.updateVisible();
