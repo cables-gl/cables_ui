@@ -305,6 +305,7 @@ export default class GlOp extends Events
         this.setHover(false);
         this.updateVisible();
         this.updateSize();
+        this.updatePosition();
     }
 
     _initGl()
@@ -1312,6 +1313,8 @@ export default class GlOp extends Events
 
     updatePosition()
     {
+        // ops in subpatches that were never shown are positioned when they are shown first
+        if (!this.#wasInCurrentSubpatch) return;
         if (!this.#glRectBg) return;
         if (!this.opUiAttribs.translate) return;
         if (!this.#visible) return;
