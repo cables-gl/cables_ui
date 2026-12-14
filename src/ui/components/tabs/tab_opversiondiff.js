@@ -153,7 +153,7 @@ export default class TabOpVersionDiff
 
     /**
      * @param {string} opName
-     * @param {function(string):void} cb
+     * @param {function(code: String): void} cb
      */
     #loadFileOf(opName, cb)
     {

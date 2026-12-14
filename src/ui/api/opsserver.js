@@ -1144,7 +1144,7 @@ export default class ServerOps
     /**
      * @param {string} oldName
      * @param {string} newName
-     * @param {function(string,object):void} cb
+     * @param {function(err: String, data: Object): void} cb
      * @param {string} [opTargetDir]
      * @param {string} [opId]
      */
