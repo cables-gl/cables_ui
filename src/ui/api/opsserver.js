@@ -1144,7 +1144,7 @@ export default class ServerOps
     /**
      * @param {string} oldName
      * @param {string} newName
-     * @param {function(err: String, data: Object): void} cb
+     * @param {function} cb
      * @param {string} [opTargetDir]
      * @param {string} [opId]
      */
@@ -1176,7 +1176,7 @@ export default class ServerOps
                 return;
             }
             gui.corePatch().emitEvent(ServerOps.EVENT_OP_RENAME_FINISHED, res.data);
-            cb(null, res.data);
+            if (cb)cb(null, res.data);
         });
     }
 
