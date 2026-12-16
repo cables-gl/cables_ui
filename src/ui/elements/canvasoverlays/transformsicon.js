@@ -1,8 +1,11 @@
+import { ele } from "cables-shared-client";
 import { gui } from "../../gui.js";
 
 export default class TransformsIcon
 {
-    #eleText = null;
+    #opName = "";
+    #text = "";
+    #hovering = false;
     #eleCenter = null;
     #eleIcon = null;
     #icon = null;
@@ -20,13 +23,16 @@ export default class TransformsIcon
         this.#container = cgl.canvas.parentElement;
         this.#eleCenter = document.createElement("div");
 
-        this.#eleCenter.classList.add("transformSpot");
+        this.#eleCenter.classList.add("transformSpot", "info");
+        this.#eleCenter.dataset.info = "overlay_icon";
         this.#container.appendChild(this.#eleCenter);
 
         this.#eleCenter.addEventListener("click", () =>
         {
             gui.transformOverlay.click(this._screenPos);
         });
+        this.#eleCenter.addEventListener("pointerenter", () => { this.#setHover(true); });
+        this.#eleCenter.addEventListener("pointerleave", () => { this.#setHover(false); });
     }
 
     get id()
@@ -48,12 +54,6 @@ export default class TransformsIcon
             this.#eleCenter.style.left = this._screenPos[0] + "px";
             this.#eleCenter.style.top = this._screenPos[1] + "px";
         }
-        if (this.#eleText)
-        {
-            this.#eleText.style.left = this._screenPos[0] + "px";
-            this.#eleText.style.top = this._screenPos[1] + "px";
-            this.#eleText.style.position = "absolute";
-        }
     }
 
     /**
@@ -68,16 +68,31 @@ export default class TransformsIcon
     }
 
     /**
+     * shown over the canvas icon bar while hovering
+     *
+     * @param {string} opName
      * @param {string} txt
      */
-    setText(txt)
+    setText(opName, txt)
     {
-        if (!this.#eleText)
-        {
-            this.#eleText = document.createElement("div");
-            this.#container.appendChild(this.#eleText);
-        }
-        this.#eleText.innerHTML = txt;
+        this.#opName = opName;
+        this.#text = txt;
+    }
+
+    /**
+     * @param {boolean} b
+     */
+    #setHover(b)
+    {
+        this.#hovering = b;
+        const el = ele.byId("canvasHoverText");
+        el.replaceChildren();
+        if (!b) return;
+
+        const elName = document.createElement("span");
+        elName.classList.add("opname");
+        elName.textContent = this.#opName;
+        el.append(elName, " " + this.#text);
     }
 
     /**
@@ -142,6 +157,6 @@ export default class TransformsIcon
     dispose()
     {
         if (this.#eleCenter) this.#eleCenter.remove();
-        if (this.#eleText) this.#eleText.remove();
+        if (this.#hovering) this.#setHover(false); // removed elements get no pointerleave
     }
 }

@@ -72,7 +72,7 @@ export default class TransformsOverlay
      * @param {number} x
      * @param {number} y
      * @param {number} z
-     * @param {string} [text]
+     * @param {string} [text] shown after the op name if the op has no comment, e.g. the name of a body
      * @param {string} [icon] icon name without "icon-" prefix, e.g. "lightbulb"
      */
     add(cgl, id, x, y, z, text, icon)
@@ -80,9 +80,12 @@ export default class TransformsOverlay
         if (gui.isRemoteClient) return;
         this._transforms[id] = this._transforms[id] || new TransformsIcon(cgl, id);
         this._transforms[id].setPos(x, y, z);
-        if (text) this._transforms[id].setText(text);
+
+        const op = gui.corePatch().getOpById(id);
+        const comment = (op?.uiAttribs.comment || "").trim().split("\n")[0];
+        this._transforms[id].setText(op?.shortName || "", comment ? "// " + comment : text || "");
         this._transforms[id].setIcon(icon);
-        this._transforms[id].setHighlight(!!gui.corePatch().getOpById(id)?.uiAttribs.selected);
+        this._transforms[id].setHighlight(!!op?.uiAttribs.selected);
 
         if (performance.now() - this._lastCheck > 50)
         {

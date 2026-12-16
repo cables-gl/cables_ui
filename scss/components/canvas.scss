@@ -109,6 +109,28 @@
         opacity: 0.4;
     }
 
+    #canvasHoverText
+    {
+        position: absolute;
+        inset: 0;
+        padding: 5px 10px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        pointer-events: none;
+        background-color: var(--color-01);
+
+        &:empty
+        {
+            display: none;
+        }
+
+        .opname
+        {
+            color: var(--color-07);
+        }
+    }
+
     .threedotcanvas
     {
         position:absolute;
