@@ -302,7 +302,7 @@ export default class OpDocs
     /**
      * Returns the op documentation object for an op
      * @param {string} opId
-     * @returns {import("cables-shared-client").OpDoc}
+     * @returns {import("cables-shared-client").OpDoc|null}
      */
     getOpDocById(opId)
     {
@@ -322,7 +322,7 @@ export default class OpDocs
      * first op doc whose field equals value, like _opDocs.find() but indexed
      * @param {"id"|"name"|"objName"} field
      * @param {string} value
-     * @returns {import("cables-shared-client").OpDoc}
+     * @returns {import("cables-shared-client").OpDoc|null}
      */
     findOpDoc(field, value)
     {
