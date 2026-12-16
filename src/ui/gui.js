@@ -1377,11 +1377,6 @@ export default class Gui extends Events
         return json;
     }
 
-    helperContextMenu()
-    {
-        CmdUi.toggleOverlays();
-    }
-
     /**
      * @param {HTMLBaseElement} el
      */

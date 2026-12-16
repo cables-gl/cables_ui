@@ -98,6 +98,14 @@ export default class TransformsIcon
         this.#eleCenter.classList.toggle("transformSpotIcon", !!icon);
     }
 
+    /**
+     * @param {boolean} b
+     */
+    setHighlight(b)
+    {
+        this.#eleCenter?.classList.toggle("highlight", b);
+    }
+
     _updateScreenPos()
     {
         if (!this._cgl) return;

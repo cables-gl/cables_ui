@@ -14,6 +14,9 @@
             <!-- <span style="padding-left: 2px;font-size: 20px;font-weight: bold;">Op</span> -->
             <!-- <input class="medium info" id="opname" oninput="gui.opParams.setCurrentOpTitle(this.value);" value="{{optitle}}" type="search" data-info="op_title"> -->
 
+            {{#if transformIcon}}
+                <a onclick="CABLES.CMD.UI.toggleOverlays();" class="button-small button-icon overlayToggle tt info" data-tt="op visual helper overlay" data-info="toggle_helper"><span class="icon icon-{{transformIcon}} overlayToggleIcon {{#if overlaysShown}}icon-highlight{{/if}}"></span></a>
+            {{/if}}
             <a class="optitle" onclick="{{#if canEditOp}}CABLES.CMD.OP.renameOp(){{else}}CABLES.CMD.PATCH.setOpTitle(){{/if}}"><b>Op</b> {{optitle}} {{#if canEditOp}}<span class="editbutton"><i class="icon icon-edit"></i><span style="font-size:12px;">rename</span>{{/if}}</a>
 			<br/>
             <div style="max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">

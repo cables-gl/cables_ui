@@ -64,6 +64,9 @@ class PortHtmlGenerator
         if (gui.serverOps.opIdsChangedOnServer[op.opId])
             opChanged = true;
 
+        // check the op code, because many ops do not call setTransform while overlays are hidden
+        const transformCall = String(Patch.getOpClass(op.objName)).match(/gui\.setTransform\((?:[^;]*"icon": "([\w-]+)")?/);
+
         const o = {
             "op": op,
             "panelid": this._panelId,
@@ -83,7 +86,9 @@ class PortHtmlGenerator
             "managePortsOpId": managePortsOpId,
             "canStack": gui.patchView.canStackOp(op),
             "isStacked": op.isStacked,
-            "numStackCopies": op.getNumStacks()
+            "numStackCopies": op.getNumStacks(),
+            "transformIcon": transformCall && (transformCall[1] || "gizmo"),
+            "overlaysShown": gui.shouldDrawOverlay
         };
 
         o.cablesDocsUrl = platform.getCablesDocsUrl();

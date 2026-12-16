@@ -18,7 +18,8 @@
     z-index: 11111;
     cursor:pointer;
 }
-.transformSpot:hover
+.transformSpot:hover,
+.transformSpot.highlight
 {
     background-color: white;
 }
@@ -45,7 +46,8 @@
         background-color: var(--color-special);
     }
 }
-.transformSpot.transformSpotIcon:hover
+.transformSpot.transformSpotIcon:hover,
+.transformSpot.transformSpotIcon.highlight
 {
     background-color: var(--color-special);
 

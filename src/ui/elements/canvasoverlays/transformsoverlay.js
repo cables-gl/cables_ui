@@ -82,6 +82,7 @@ export default class TransformsOverlay
         this._transforms[id].setPos(x, y, z);
         if (text) this._transforms[id].setText(text);
         this._transforms[id].setIcon(icon);
+        this._transforms[id].setHighlight(!!gui.corePatch().getOpById(id)?.uiAttribs.selected);
 
         if (performance.now() - this._lastCheck > 50)
         {

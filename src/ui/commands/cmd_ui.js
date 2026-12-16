@@ -552,6 +552,8 @@ class CmdUi
         if (!act) gui.setTransformGizmo(null);
         gui.transformOverlay.updateVisibility();
         gui.canvasManager.getCanvasUiBar()?.updateIconState();
+        document.querySelectorAll(".overlayToggleIcon").forEach((el) => { el.classList.toggle("icon-highlight", act); });
+        notify("Overlays " + (act ? "on" : "off"));
     }
 
     static toggleSnapToGrid()
