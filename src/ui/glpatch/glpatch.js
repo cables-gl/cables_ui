@@ -1770,7 +1770,7 @@ export default class GlPatch extends PatchRenderer
         if (performance.now() - this.#lastBoundsCheck < 500) return;
         this.#lastBoundsCheck = performance.now();
 
-        const lost = gui.corePatch().getSubPatchOps().length > 0 && !this.isAnyOpVisible();
+        const lost = gui.canvasManager.mode != gui.canvasManager.CANVASMODE_MAXIMIZED && gui.corePatch().getSubPatchOps().length > 0 && !this.isAnyOpVisible();
 
         // a patch that is out of view right after loading is centered instead of showing the hint
         if (!this.#checkedAfterLoad && gui.finishedLoading())
