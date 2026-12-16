@@ -549,6 +549,7 @@ class CmdUi
         const act = !userSettings.get(UserSettings.PREF_OVERLAYS_SHOW);
         userSettings.set(UserSettings.PREF_OVERLAYS_SHOW, act);
         gui.emitEvent("overlaysChanged", act);
+        if (!act) gui.setTransformGizmo(null);
         gui.transformOverlay.updateVisibility();
         gui.canvasManager.getCanvasUiBar()?.updateIconState();
     }

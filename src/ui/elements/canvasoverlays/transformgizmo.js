@@ -161,24 +161,28 @@ export default class Gizmo
             vec3.transformMat4(trans, pos, cgl.pMatrix);
             const zero = toScreen(trans);
 
+            // measure with a step much smaller than the camera distance, otherwise the measured points can end up behind the camera
+            const scale = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])) || 1;
+            const step = Math.max(-pos[2], 0.001) * 0.01 / scale;
+
             // normalize distance to gizmo handles
-            vec3.transformMat4(pos, [1, 0, 0], m);
+            vec3.transformMat4(pos, [step, 0, 0], m);
             vec3.transformMat4(transX, pos, cgl.pMatrix);
             let screenDist = toScreen(transX);
             const d1 = distance(zero.x, zero.y, screenDist.x, screenDist.y);
 
-            vec3.transformMat4(pos, [0, 1, 0], m);
+            vec3.transformMat4(pos, [0, step, 0], m);
             vec3.transformMat4(transX, pos, cgl.pMatrix);
             screenDist = toScreen(transX);
             const d2 = distance(zero.x, zero.y, screenDist.x, screenDist.y);
 
-            vec3.transformMat4(pos, [0, 0, 1], m);
+            vec3.transformMat4(pos, [0, 0, step], m);
             vec3.transformMat4(transX, pos, cgl.pMatrix);
             screenDist = toScreen(transX);
             const d3 = distance(zero.x, zero.y, screenDist.x, screenDist.y);
 
             const d = Math.max(d3, Math.max(d1, d2));
-            const w = (1 / (d + 0.00000001)) * 50;
+            const w = (step / (d + 0.00000001)) * 50;
             this._multi = w;
 
             vec3.transformMat4(pos, [w, 0, 0], m);
