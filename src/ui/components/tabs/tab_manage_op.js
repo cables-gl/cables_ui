@@ -19,7 +19,6 @@ import ModalOpAttachments from "../../dialogs/modalopattachments.js";
 import ModalOpCredits from "../../dialogs/modalopcredits.js";
 import ModalError from "../../dialogs/modalerror.js";
 import ModalDialog from "../../dialogs/modaldialog.js";
-import { ModalOpMove } from "../../dialogs/modalopmove.js";
 
 /**
  * tab panel for managing ops: attachments,libs etc.
@@ -397,22 +396,7 @@ export default class TabManageOp
                             "title": "Move op",
                             "func": () =>
                             {
-                                platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_GET_PROJECT_OPDIRS, {}, (err, r) =>
-                                {
-                                    if (!err && r.data)
-                                    {
-
-                                        /** @type import("cables-shared-client").OpDirInfo[] */
-                                        const opDirs = r.data;
-                                        new ModalOpMove(opDoc.name, opDoc.id, opDoc.opDir?.dir, opDirs, () =>
-                                        {
-                                            gui.serverOps.loadOpsInDirs(() =>
-                                            {
-                                                gui.emitEvent(Gui.EVENT_REFRESH_MANAGE_OP, opDoc.name);
-                                            });
-                                        });
-                                    }
-                                });
+                                CmdOps.moveOp(opDoc);
                             }
                         });
 
