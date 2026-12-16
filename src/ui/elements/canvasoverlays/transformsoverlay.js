@@ -45,7 +45,7 @@ export default class TransformsOverlay
         for (const i in this._transforms)
             if (
 
-                Math.abs(this._transforms[i].screenPos[0] - screenPos[0] < 10) &&
+                Math.abs(this._transforms[i].screenPos[0] - screenPos[0]) < 10 &&
                 Math.abs(this._transforms[i].screenPos[1] - screenPos[1]) < 10)
             {
                 found.push(i);

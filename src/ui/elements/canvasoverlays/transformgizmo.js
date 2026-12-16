@@ -476,7 +476,9 @@ export default class Gizmo
             document.addEventListener("webkitpointerlockchange", lockChange, false);
             document.addEventListener("keydown", keydown, false);
             el.requestPointerLock = el.requestPointerLock || el.mozRequestPointerLock || el.webkitRequestPointerLock;
-            if (el.requestPointerLock) el.requestPointerLock();
+
+            // the lock is granted async, the mouse could already be released again
+            el.requestPointerLock()?.then(() => { if (!isDown) document.exitPointerLock(); });
         };
 
         const up = (e) =>
