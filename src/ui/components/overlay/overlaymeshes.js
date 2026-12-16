@@ -230,6 +230,70 @@ helperMeshes.drawSphere = function (op, size)
     helperMeshes.endFramebuffer(cgl);
 };
 
+/**
+ * tip is at the origin, opens along -z, so mat4.targetTo can be used to aim it
+ *
+ * @param {Op} op
+ * @param {number} radius radius of the base
+ * @param {number} length distance from tip to base
+ */
+helperMeshes.drawCone = function (op, radius, length)
+{
+    const cgl = op.patch.cgl;
+
+    if (!helperMeshes.CONE)
+    {
+        helperMeshes.CONE = {};
+        helperMeshes.CONE.vScale = vec3.create();
+
+        const verts = [];
+        const tc = [];
+        const segments = 80;
+        const sideLines = 4;
+
+        for (let i = 0; i <= segments; i++)
+        {
+            const rad = (360 / segments) * i * DEG2RAD;
+            const x = Math.cos(rad);
+            const y = Math.sin(rad);
+
+            verts.push(x, y, -1);
+            tc.push(0, 0);
+
+            if (i < segments && i % (segments / sideLines) == 0)
+            {
+                // to the tip and back, keeps it one line strip
+                verts.push(0, 0, 0, x, y, -1);
+                tc.push(0, 0, 0, 0);
+            }
+        }
+
+        const geom = new Geometry("cone marker");
+        geom.setPointVertices(verts);
+        geom.setTexCoords(tc);
+        geom.vertexNormals = verts.slice();
+        helperMeshes.CONE.mesh = new Mesh(cgl, geom);
+    }
+
+    if (cgl.lastMesh) cgl.lastMesh.unBind();
+
+    cgl.pushModelMatrix();
+    helperMeshes.startFramebuffer(cgl);
+
+    vec3.set(helperMeshes.CONE.vScale, radius, radius, length);
+    mat4.scale(cgl.mvMatrix, cgl.mvMatrix, helperMeshes.CONE.vScale);
+
+    let shader = helperMeshes.getDefaultShader(cgl);
+    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl);
+
+    shader.glPrimitive = cgl.gl.LINE_STRIP;
+    helperMeshes.CONE.mesh.render(shader);
+    helperMeshes.count++;
+    cgl.popModelMatrix();
+
+    helperMeshes.endFramebuffer(cgl);
+};
+
 helperMeshes.drawAxisMarker = function (op, size)
 {
     const cgl = op.patch.cgl;
