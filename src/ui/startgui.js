@@ -217,9 +217,15 @@ function autoStartMcpServer(cb)
     gui.serverOps.loadOpDependencies(opName, () =>
     {
         undo.pause();
-        const op = gui.corePatch().addOp(opName);
-        if (op) gui.corePatch().deleteOp(op.id);
-        undo.resume();
-        cb();
+        try
+        {
+            const op = gui.corePatch().addOp(opName);
+            if (op) gui.corePatch().deleteOp(op.id);
+        }
+        finally
+        {
+            undo.resume();
+            cb();
+        }
     });
 }
