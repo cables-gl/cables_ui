@@ -29,7 +29,7 @@ export default class Gizmo
     #origValue = 0;
     #dragSum = 0;
     #dragSumY = 0;
-    #dir = 1;
+    #dragDir = [0, 0];
     hidden = true;
 
     static EVENT_GUI_GIZMO_MOVE = "gizmoMove";
@@ -61,14 +61,27 @@ export default class Gizmo
      * @param {number} x2
      * @param {number} y2
      */
-    getDir(x2, y2)
+    #getDragDir(x2, y2)
     {
-        const xd = this.#params.x - x2;
-        const yd = this.#params.y - y2;
-        const dist = (xd + yd) / 2;
+        const xd = x2 - this.#params.x;
+        const yd = y2 - this.#params.y;
+        const length = Math.hypot(xd, yd) || 1;
 
-        if (dist < 0) return 1;
-        return -1;
+        const scale = 1 / (length * Math.max(length, 10));
+        return [xd * scale, yd * scale];
+    }
+
+    /**
+     * @param {number} x1
+     * @param {number} y1
+     * @param {number} x2
+     * @param {number} y2
+     */
+    #getPlaneTransform(x1, y1, x2, y2)
+    {
+        const s = 1 / 30;
+        const { x, y } = this.#params;
+        return "matrix(" + [(x1 - x) * s, (y1 - y) * s, (x2 - x) * s, (y2 - y) * s, 0, 0].map((v) => { return v.toFixed(4); }).join(",") + ")";
     }
 
     /**
@@ -271,8 +284,8 @@ export default class Gizmo
                     this.#dragSum = 0;
                     this.dragger(this.#eleCenter);
 
-                    this.#dir = this.getDir(this.#params.xx, this.#params.xy);
-                },
+                    this.#dragDir = this.#getDragDir(this.#params.xx, this.#params.xy);
+                }
             );
 
             this.#eleY.addEventListener(
@@ -286,8 +299,8 @@ export default class Gizmo
                     this.#dragSum = 0;
                     this.dragger(this.#eleCenter);
 
-                    this.#dir = this.getDir(this.#params.yx, this.#params.yy);
-                },
+                    this.#dragDir = this.#getDragDir(this.#params.yx, this.#params.yy);
+                }
             );
 
             this.#eleZ.addEventListener(
@@ -300,8 +313,8 @@ export default class Gizmo
                     this.#origValue = this.#params.posZ.get();
                     this.#dragSum = 0;
                     this.dragger(this.#eleCenter);
-                    this.#dir = this.getDir(this.#params.zx, this.#params.zy);
-                },
+                    this.#dragDir = this.#getDragDir(this.#params.zx, this.#params.zy);
+                }
             );
 
             this.#eleXZ.addEventListener(
@@ -317,7 +330,7 @@ export default class Gizmo
                     this.#dragSum = 0;
                     this.#dragSumY = 0;
                     this.dragger(this.#eleCenter);
-                },
+                }
             );
 
             this.#eleXY.addEventListener(
@@ -338,7 +351,7 @@ export default class Gizmo
                     this.flipY = true;
 
                     this.dragger(this.#eleCenter);
-                },
+                }
             );
             this.#eleYZ.addEventListener(
                 "pointerdown",
@@ -357,7 +370,7 @@ export default class Gizmo
                     this.flipX = true;
 
                     this.dragger(this.#eleCenter);
-                },
+                }
             );
         }
 
@@ -395,14 +408,17 @@ export default class Gizmo
         this.#eleXZ.style.display = "block";
         this.#eleXZ.style.left = (params.xx + params.zx) / 2 + "px";
         this.#eleXZ.style.top = (params.xy + params.zy) / 2 + "px";
+        this.#eleXZ.style.transform = this.#getPlaneTransform(params.xx, params.xy, params.zx, params.zy);
 
         this.#eleXY.style.display = "block";
         this.#eleXY.style.left = (params.xx + params.yx) / 2 + "px";
         this.#eleXY.style.top = (params.xy + params.yy) / 2 + "px";
+        this.#eleXY.style.transform = this.#getPlaneTransform(params.xx, params.xy, params.yx, params.yy);
 
         this.#eleYZ.style.display = "block";
         this.#eleYZ.style.left = (params.zx + params.yx) / 2 + "px";
         this.#eleYZ.style.top = (params.zy + params.yy) / 2 + "px";
+        this.#eleYZ.style.transform = this.#getPlaneTransform(params.zx, params.zy, params.yx, params.yy);
 
         this.#eleX.style.display = "block";
         this.#eleX.style.left = params.xx + "px";
@@ -448,31 +464,24 @@ export default class Gizmo
             self.flipX = false;
             if (self._draggingPort)
             {
-                const undofunc = (function (patch, p1Name, op1Id, oldValue, newValue)
-                {
-                    const op = patch.getOpById(op1Id);
-                    const p = op.getPortByName(p1Name);
+                const changes = [{ "port": self._draggingPort, "oldValue": self.#origValue, "newValue": self._draggingPort.get() }];
+                if (self._draggingPortY) changes.push({ "port": self._draggingPortY, "oldValue": self._origValueY, "newValue": self._draggingPortY.get() });
 
+                const setValues = (key) =>
+                {
+                    for (const change of changes)
+                    {
+                        change.port.set(change[key]);
+                        gui.emitEvent("portValueEdited", change.port.op, change.port, change[key]);
+                    }
+                };
+
+                if (changes.some((c) => { return c.oldValue !== c.newValue; }))
                     undo.add({
-                        "title": "move gizmo " + p.name,
-                        undo()
-                        {
-                            p.set(oldValue);
-                            gui.emitEvent("portValueEdited", op, p, oldValue);
-                        },
-                        redo()
-                        {
-                            p.set(newValue);
-                            gui.emitEvent("portValueEdited", op, p, newValue);
-                        }
+                        "title": "move gizmo " + changes.map((c) => { return c.port.name; }).join(", "),
+                        "undo": function () { setValues("oldValue"); },
+                        "redo": function () { setValues("newValue"); }
                     });
-                }(
-                    self._draggingPort.op.patch,
-                    self._draggingPort.getName(),
-                    self._draggingPort.op.id,
-                    self.#origValue,
-                    self._draggingPort.get()
-                ));
             }
 
             if (CABLES.UI && this.#params) gui.savedState.setUnSaved("transformUp", this.#params.posX.op.getSubPatch());
@@ -499,8 +508,8 @@ export default class Gizmo
 
             if (self._draggingPortY)
             {
-                let vX = e.movementX * ((self._multi || 1) / 100);
-                let vY = e.movementY * ((self._multi || 1) / 100);
+                let vX = e.movementX * ((self._multi || 1) / 50);
+                let vY = e.movementY * ((self._multi || 1) / 50);
 
                 let p = [vX, vY];
                 vec2.rotate(p, p, [0, 0], -self.lineX.angle);
@@ -524,7 +533,7 @@ export default class Gizmo
             else
             {
                 // one axis...
-                let v = (e.movementY + e.movementX) * (self.#dir * ((self._multi || 1) / 100));
+                let v = (e.movementX * self.#dragDir[0] + e.movementY * self.#dragDir[1]) * (self._multi || 1);
                 if (e.shiftKey) v *= 0.025;
                 self.#dragSum += v;
                 const newValue = self.#origValue + self.#dragSum;
@@ -543,6 +552,7 @@ export default class Gizmo
             {
                 // escape clicked...
                 self._draggingPort.set(self.#origValue);
+                if (self._draggingPortY) self._draggingPortY.set(self._origValueY);
                 up();
             }
         }
