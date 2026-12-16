@@ -21,7 +21,7 @@ helperMeshes.startFramebuffer = function (cgl)
             "depth": true,
             "clear": false,
             "multisampling": true,
-            "multisamplingSamples": 4,
+            "multisamplingSamples": 4
         });
     }
 
@@ -171,7 +171,7 @@ helperMeshes.drawSphere = function (op, size)
 
             verts = [];
             tc = [];
-            for (i = 0; i <= Math.round(segments); i++)
+            for (i = 0; i <= Math.round(segments) * 1.25; i++)
             {
                 degInRad = (360.0 / Math.round(segments)) * i * DEG2RAD;
                 verts.push(Math.cos(degInRad) * radius);
@@ -549,7 +549,7 @@ helperMeshes.drawMarkerLayer = function (cgl, size)
             1.0, 1.0,
             0.0, 1.0,
             1.0, 0.0,
-            0.0, 0.0,
+            0.0, 0.0
         ]);
 
         fsGeom.vertexNormals = new Float32Array([
@@ -561,7 +561,7 @@ helperMeshes.drawMarkerLayer = function (cgl, size)
 
         fsGeom.verticesIndices = new Uint16Array([
             0, 1, 2,
-            3, 1, 2,
+            3, 1, 2
         ]);
 
         // helperMeshes.fsGeom=fsGeom;
