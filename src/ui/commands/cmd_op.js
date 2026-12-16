@@ -1,10 +1,12 @@
 import { Op } from "cables";
+import { TalkerAPI } from "cables-shared-client";
 import TabManageOp from "../components/tabs/tab_manage_op.js";
 import TabOpVersionDiff from "../components/tabs/tab_opversiondiff.js";
-import { notify } from "../elements/notification.js";
-import { gui } from "../gui.js";
+import { notify, notifyError } from "../elements/notification.js";
+import Gui, { gui } from "../gui.js";
 import { platform } from "../platform.js";
 import ModalDialog from "../dialogs/modaldialog.js";
+import { ModalOpMove } from "../dialogs/modalopmove.js";
 
 export { CmdOps };
 
@@ -80,6 +82,13 @@ class CmdOps
             "func": CmdOps.renameOp,
             "category": "op",
             "icon": "op"
+        },
+        {
+            "cmd": "Move op dir",
+            "func": CmdOps.moveOp,
+            "category": "op",
+            "icon": "op",
+            "frontendOption": "hasOpDirectories"
         },
         {
             "cmd": "Copy op names to clipboard",
@@ -287,6 +296,41 @@ class CmdOps
         {
             gui.serverOps.renameDialogIframe(opName);
         }
+    }
+
+    /**
+     * @param {import("cables-shared-client").OpDoc} [opDoc] default is the first selected op
+     */
+    static moveOp(opDoc = null)
+    {
+        if (!platform.frontendOptions.hasOpDirectories) return;
+
+        if (!opDoc)
+        {
+            const ops = gui.patchView.getSelectedOps();
+            if (!ops.length) return;
+            opDoc = gui.opDocs.getOpDocById(ops[0].opId);
+        }
+
+        if (!opDoc?.opDir) return notifyError("This op can not be moved");
+
+        platform.talkerAPI.send(TalkerAPI.CMD_ELECTRON_GET_PROJECT_OPDIRS, {}, (err, r) =>
+        {
+            if (err || !r.data) return;
+
+            const currentDir = r.data
+                .map((d) => { return d.dir; })
+                .filter((dir) => { return opDoc.opDir.dir.startsWith(dir); })
+                .sort((a, b) => { return b.length - a.length; })[0];
+
+            new ModalOpMove(opDoc.name, opDoc.id, currentDir, r.data, () =>
+            {
+                gui.serverOps.loadOpsInDirs(() =>
+                {
+                    gui.emitEvent(Gui.EVENT_REFRESH_MANAGE_OP, opDoc.name);
+                });
+            });
+        });
     }
 
     static createVersionSelectedOp(opName = null)
