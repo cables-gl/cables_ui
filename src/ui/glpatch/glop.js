@@ -150,6 +150,9 @@ export default class GlOp extends Events
     #glNotWorkingCross = null;
 
     /** @type {GlRect} */
+    #glDisabledCross = null;
+
+    /** @type {GlRect} */
     #glDotError = null;
 
     /** @type {GlRect} */
@@ -987,7 +990,8 @@ export default class GlOp extends Events
         if (this.#rectResize)ext += this.#rectResize.w;
         if (this._glColorSwatch)ext += this._height * (indicSize + indicSize);
         this.#glRectBg.setSize(this._width + ext, this._height);
-        if (this.#glNotWorkingCross) this.#glNotWorkingCross.setSize(this.#glRectBg.w, this.#glRectBg.h);
+        if (this.#glNotWorkingCross) this.#glNotWorkingCross.setSize(this.#glRectBg.w - gluiconfig.opCrossInsetX * 2, this.#glRectBg.h - gluiconfig.opCrossInsetY * 2);
+        if (this.#glDisabledCross) this.#glDisabledCross.setSize(this.#glRectBg.w - gluiconfig.opCrossInsetX * 2, this.#glRectBg.h - gluiconfig.opCrossInsetY * 2);
 
         if (this._glColorSwatch)
         {
@@ -1130,6 +1134,7 @@ export default class GlOp extends Events
         if (this._glColorIndicatorSpacing) this._glColorIndicatorSpacing = this._glColorIndicatorSpacing.dispose();
 
         this.#disposeDots();
+        if (this.#glDisabledCross) this.#glDisabledCross = this.#glDisabledCross.dispose();
 
         for (let i = 0; i < this.#glPorts.length; i++) this.#glPorts[i].dispose();
 
@@ -1460,6 +1465,7 @@ export default class GlOp extends Events
         if (this.#glDotWarning) this.#glDotWarning.visible = visi;
         if (this.#glDotError) this.#glDotError.visible = visi;
         if (this.#glNotWorkingCross) this.#glNotWorkingCross.visible = visi;
+        if (this.#glDisabledCross) this.#glDisabledCross.visible = visi;
 
         if (changed) this._updateIndicators();
 
@@ -1534,6 +1540,20 @@ export default class GlOp extends Events
         if (!this.opUiAttribs.loading && this.#glLoadingIndicator)
             this.#glLoadingIndicator = this.#glLoadingIndicator.dispose();
 
+        if (!this.#op.enabled)
+        {
+            if (!this.#glDisabledCross)
+            {
+                this.#glDisabledCross = this.#instancer.createRect({ "parent": this.#glRectBg, "interactive": false, "name": "disabled cross" });
+                this.#glDisabledCross.setSize(this.#glRectBg.w - gluiconfig.opCrossInsetX * 2, this.#glRectBg.h - gluiconfig.opCrossInsetY * 2);
+                this.#glDisabledCross.setColorArray(gui.theme.colors_patch.opDisabledCross);
+                this.#glDisabledCross.setShape(GlRect.SHAPE_CROSS_THIN);
+                this.#glDisabledCross.setPosition(gluiconfig.opCrossInsetX, gluiconfig.opCrossInsetY, gluiconfig.zOpLayerDecoration);
+            }
+            this.#glDisabledCross.visible = this.visible;
+        }
+        else if (this.#glDisabledCross) this.#glDisabledCross = this.#glDisabledCross.dispose();
+
         if (this.opUiAttribs.uierrors && this.opUiAttribs.uierrors.length > 0)
         {
             let hasHints = false;
@@ -1545,7 +1565,7 @@ export default class GlOp extends Events
             {
                 if (this.opUiAttribs.uierrors[i].level == Op.UI_ERRORLEVEL_HINT) hasHints = true;
                 if (this.opUiAttribs.uierrors[i].level == Op.UI_ERRORLEVEL_WARNING) hasWarnings = true;
-                if (this.opUiAttribs.uierrors[i].id == "notworking") notworking = true;
+                if (this.opUiAttribs.uierrors[i].id == "notworking") notworking = this.#op.enabled; // disabled cross replaces it, same z layer
                 else if (this.opUiAttribs.uierrors[i].level == Op.UI_ERRORLEVEL_ERROR) hasErrors = true;
             }
 
@@ -1583,7 +1603,7 @@ export default class GlOp extends Events
             if (notworking && !this.#glNotWorkingCross)
             {
                 this.#glNotWorkingCross = this.#instancer.createRect({ "parent": this.#glRectBg, "interactive": false, "name": "notwork cross" });
-                this.#glNotWorkingCross.setSize(this.#glRectBg.w, this.#glRectBg.h);
+                this.#glNotWorkingCross.setSize(this.#glRectBg.w - gluiconfig.opCrossInsetX * 2, this.#glRectBg.h - gluiconfig.opCrossInsetY * 2);
                 this.#glNotWorkingCross.setColorArray(gui.theme.colors_patch.opNotWorkingCross);
                 this.#glNotWorkingCross.setShape(GlRect.SHAPE_CROSS_THIN);
                 this.#glNotWorkingCross.interactive = false;
@@ -1614,7 +1634,7 @@ export default class GlOp extends Events
 
             if (notworking)
             {
-                this.#glNotWorkingCross.setPosition(0, 0, gluiconfig.zOpLayerDecoration);
+                this.#glNotWorkingCross.setPosition(gluiconfig.opCrossInsetX, gluiconfig.opCrossInsetY, gluiconfig.zOpLayerDecoration);
                 this.#glNotWorkingCross.visible = this.visible && notworking;
             }
 
@@ -1994,12 +2014,6 @@ export default class GlOp extends Events
             this.#glRectBg.setColor(0, 0, 0, 0.15);
         }
         else
-        if (!this.#op.enabled)
-        {
-            this.#glRectBg.setOpacity(0.15, false);
-            this._glTitle.setOpacity(0.5);
-        }
-        else
         {
             this.#glRectBg.setOpacity(0.9, false);
             this._glTitle.setOpacity(1);
@@ -2250,6 +2264,7 @@ export default class GlOp extends Events
         if (this.#glDotWarning) this.#glDotWarning.setColorArray(gui.theme.colors_patch.opErrorWarning);
         if (this.#glDotError) this.#glDotError.setColorArray(gui.theme.colors_patch.opError);
         if (this.#glNotWorkingCross) this.#glNotWorkingCross.setColorArray(gui.theme.colors_patch.opNotWorkingCross);
+        if (this.#glDisabledCross) this.#glDisabledCross.setColorArray(gui.theme.colors_patch.opDisabledCross);
 
         if (this.#glDotHint) this.#glDotHint.setSize(gui.theme.patch.opStateIndicatorSize, gui.theme.patch.opStateIndicatorSize);
         if (this.#glDotWarning) this.#glDotWarning.setSize(gui.theme.patch.opStateIndicatorSize, gui.theme.patch.opStateIndicatorSize);

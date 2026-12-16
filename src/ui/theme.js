@@ -80,6 +80,7 @@ import defaultTheme from "./defaulttheme.json";
  * @property {Number[]} opErrorHint
  * @property {Number[]} opErrorCross
  * @property {Number[]} opNotWorkingCross
+ * @property {Number[]} opDisabledCross
  * @property {Number[]} patchComment
  */
 

@@ -27,6 +27,8 @@ class GlUiConfig
 
         this.portPadding = 2;
         this.portLongPortHeight = this.portHeight;
+        this.opCrossInsetX = 3;
+        this.opCrossInsetY = this.portHeight + this.opCrossInsetX;
 
         this.opHeight = 31;
         this.opWidth = 20;
