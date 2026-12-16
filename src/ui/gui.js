@@ -2251,11 +2251,12 @@ export default class Gui extends Events
      * @param {number} x
      * @param {number} y
      * @param {number} z
-     * @param {string} text
+     * @param {string} [text]
+     * @param {string} [icon] icon name without "icon-" prefix, e.g. "lightbulb"
      */
-    setTransform(id, x, y, z, text)
+    setTransform(id, x, y, z, text, icon)
     {
-        if (this.shouldDrawOverlay) this.transformOverlay.add(this.corePatch().cgl, id, x, y, z, text);
+        if (this.shouldDrawOverlay) this.transformOverlay.add(this.corePatch().cgl, id, x, y, z, text, icon);
     }
 
     /**

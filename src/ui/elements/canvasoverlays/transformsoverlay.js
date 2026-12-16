@@ -72,14 +72,16 @@ export default class TransformsOverlay
      * @param {number} x
      * @param {number} y
      * @param {number} z
-     * @param {string} text
+     * @param {string} [text]
+     * @param {string} [icon] icon name without "icon-" prefix, e.g. "lightbulb"
      */
-    add(cgl, id, x, y, z, text)
+    add(cgl, id, x, y, z, text, icon)
     {
         if (gui.isRemoteClient) return;
         this._transforms[id] = this._transforms[id] || new TransformsIcon(cgl, id);
         this._transforms[id].setPos(x, y, z);
         if (text) this._transforms[id].setText(text);
+        this._transforms[id].setIcon(icon);
 
         if (performance.now() - this._lastCheck > 50)
         {

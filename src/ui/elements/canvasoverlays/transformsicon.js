@@ -4,6 +4,8 @@ export default class TransformsIcon
 {
     #eleText = null;
     #eleCenter = null;
+    #eleIcon = null;
+    #icon = null;
     #container = null;
 
     constructor(cgl, id)
@@ -76,6 +78,24 @@ export default class TransformsIcon
             this.#container.appendChild(this.#eleText);
         }
         this.#eleText.innerHTML = txt;
+    }
+
+    /**
+     * @param {string} [icon] icon name without "icon-" prefix, e.g. "lightbulb", none shows the plain spot
+     */
+    setIcon(icon)
+    {
+        icon = icon || null;
+        if (icon == this.#icon || !this.#eleCenter) return;
+        this.#icon = icon;
+
+        if (!this.#eleIcon)
+        {
+            this.#eleIcon = document.createElement("span");
+            this.#eleCenter.appendChild(this.#eleIcon);
+        }
+        this.#eleIcon.className = icon ? "icon icon-" + icon : "";
+        this.#eleCenter.classList.toggle("transformSpotIcon", !!icon);
     }
 
     _updateScreenPos()
