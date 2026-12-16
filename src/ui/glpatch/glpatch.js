@@ -1,4 +1,4 @@
-import { Logger, ele, Events } from "cables-shared-client";
+import { Logger, ele } from "cables-shared-client";
 import { Anim, Op, Patch } from "cables";
 import { idleCallbackSoon, logStack } from "cables/src/core/utils.js";
 import { BoundingBox } from "cables-corelibs/cg/cg_boundingbox.js";
@@ -34,12 +34,13 @@ import { GlLineDrawer } from "../gldraw/gllinedrawer.js";
 import GlRect from "../gldraw/glrect.js";
 import GlPortCursor from "./glportcursor.js";
 import { KeyNav } from "./keynav.js";
+import PatchRenderer from "../components/patchrenderer.js";
 
 let idleSoon = null;
 let lastUpdate = 0;
 
 /** Renders the patchfield. */
-export default class GlPatch extends Events
+export default class GlPatch extends PatchRenderer
 {
     static USERPREF_GLPATCH_CABLE_WIDTH = "glcablewidth";
 

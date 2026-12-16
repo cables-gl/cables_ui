@@ -582,7 +582,7 @@ export default class PatchView extends Events
 
     focus()
     {
-        if (this._patchRenderer && this._patchRenderer.focus) this._patchRenderer.focus();
+        if (this._patchRenderer) this._patchRenderer.focus();
     }
 
     clearPatch()
@@ -1135,7 +1135,12 @@ export default class PatchView extends Events
             if (this._p.ops[i] && this._p.ops[i].uiAttribs && this._p.ops[i].uiAttribs.selected)
                 ops.push(/** @type {UiOp} */ (this._p.ops[i]));
 
-        if (this.patchRenderer && this.patchRenderer.getKeyNav && this.patchRenderer.getKeyNav().active && this.patchRenderer.getKeyNav().getCurrentOp())ops.push(this.patchRenderer.getKeyNav().getCurrentOp());
+        const keyNav = this.patchRenderer?.getKeyNav();
+        if (keyNav && keyNav.active)
+        {
+            const op = keyNav.getCurrentOp();
+            if (op && !ops.includes(op)) ops.push(op);
+        }
 
         perf.finish();
 
@@ -2584,9 +2589,7 @@ export default class PatchView extends Events
      */
     centerView(x, y)
     {
-        if (this._patchRenderer)
-            if (this._patchRenderer.center) this._patchRenderer.center(x, y);
-            else this._log.warn("patchRenderer has no function center");
+        if (this._patchRenderer) this._patchRenderer.center(x, y);
     }
 
     pauseInteraction()
@@ -2636,17 +2639,13 @@ export default class PatchView extends Events
                 }
             }
 
-            if (this._patchRenderer.setCurrentSubPatch)
-            {
-                this._patchRenderer.setCurrentSubPatch(subpatch,
-                    () =>
-                    {
-                        gui.patchView.updateSubPatchBreadCrumb(subpatch);
-                        if (ele.byId("subpatchlist")) this.showDefaultPanel(); // update subpatchlist because its already visible
-                        if (next) next();
-                    });
-            }
-            else this._log.warn("patchRenderer has no function setCurrentSubPatch");
+            this._patchRenderer.setCurrentSubPatch(subpatch,
+                () =>
+                {
+                    gui.patchView.updateSubPatchBreadCrumb(subpatch);
+                    if (ele.byId("subpatchlist")) this.showDefaultPanel(); // update subpatchlist because its already visible
+                    if (next) next();
+                });
 
             gui.corePatch().emitEvent("subpatchesChanged");
         }
