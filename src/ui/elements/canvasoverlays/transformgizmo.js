@@ -1,4 +1,4 @@
-import { vec3, mat4, vec2 } from "gl-matrix";
+import { vec3, mat4 } from "gl-matrix";
 import { Port } from "cables";
 import { CglContext } from "cables-corelibs/cgl/cgl_state.js";
 import { gui } from "../../gui.js";
@@ -30,6 +30,7 @@ export default class Gizmo
     #dragSum = 0;
     #dragSumY = 0;
     #dragDir = [0, 0];
+    #dragDirY = [0, 0];
     hidden = true;
 
     static EVENT_GUI_GIZMO_MOVE = "gizmoMove";
@@ -69,6 +70,27 @@ export default class Gizmo
 
         const scale = 1 / (length * Math.max(length, 10));
         return [xd * scale, yd * scale];
+    }
+
+    /**
+     * @param {number} x1
+     * @param {number} y1
+     * @param {number} x2
+     * @param {number} y2
+     */
+    #setPlaneDragDirs(x1, y1, x2, y2)
+    {
+        const ax = x1 - this.#params.x;
+        const ay = y1 - this.#params.y;
+        const bx = x2 - this.#params.x;
+        const by = y2 - this.#params.y;
+
+        // the determinant gets close to 0 when looking along the plane, limit the speed
+        let det = ax * by - ay * bx;
+        if (Math.abs(det) < 500) det = det < 0 ? -500 : 500;
+
+        this.#dragDir = [by / det, -bx / det];
+        this.#dragDirY = [-ay / det, ax / det];
     }
 
     /**
@@ -329,6 +351,7 @@ export default class Gizmo
                     this._origValueY = this.#params.posZ.get();
                     this.#dragSum = 0;
                     this.#dragSumY = 0;
+                    this.#setPlaneDragDirs(this.#params.xx, this.#params.xy, this.#params.zx, this.#params.zy);
                     this.dragger(this.#eleCenter);
                 }
             );
@@ -346,10 +369,7 @@ export default class Gizmo
 
                     this.#dragSum = 0;
                     this.#dragSumY = 0;
-
-                    // this.flipX = true;
-                    this.flipY = true;
-
+                    this.#setPlaneDragDirs(this.#params.xx, this.#params.xy, this.#params.yx, this.#params.yy);
                     this.dragger(this.#eleCenter);
                 }
             );
@@ -365,10 +385,7 @@ export default class Gizmo
                     this._origValueY = this.#params.posY.get();
                     this.#dragSum = 0;
                     this.#dragSumY = 0;
-
-                    this.flipY = true;
-                    this.flipX = true;
-
+                    this.#setPlaneDragDirs(this.#params.zx, this.#params.zy, this.#params.yx, this.#params.yy);
                     this.dragger(this.#eleCenter);
                 }
             );
@@ -460,8 +477,6 @@ export default class Gizmo
 
         const up = (e) =>
         {
-            self.flipY = false;
-            self.flipX = false;
             if (self._draggingPort)
             {
                 const changes = [{ "port": self._draggingPort, "oldValue": self.#origValue, "newValue": self._draggingPort.get() }];
@@ -508,16 +523,9 @@ export default class Gizmo
 
             if (self._draggingPortY)
             {
-                let vX = e.movementX * ((self._multi || 1) / 50);
-                let vY = e.movementY * ((self._multi || 1) / 50);
-
-                let p = [vX, vY];
-                vec2.rotate(p, p, [0, 0], -self.lineX.angle);
-                vX = p[0];
-                vY = p[1];
-
-                if (self.flipY) vY *= -1;
-                if (self.flipX) vX *= -1;
+                const multi = self._multi || 1;
+                let vX = (e.movementX * self.#dragDir[0] + e.movementY * self.#dragDir[1]) * multi;
+                let vY = (e.movementX * self.#dragDirY[0] + e.movementY * self.#dragDirY[1]) * multi;
 
                 if (e.shiftKey) vX *= 0.025;
                 if (e.shiftKey) vY *= 0.025;
@@ -565,7 +573,6 @@ export default class Gizmo
 const htmlLine = function (parentElement, color)
 {
     let line = null;
-    this.angle = 0;
 
     function createLineElement(x, y, length, angle)
     {
@@ -604,7 +611,6 @@ const htmlLine = function (parentElement, color)
             y = sy;
 
         const alpha = Math.PI - Math.atan2(-b, a);
-        this.angle = alpha;
 
         setPos(x, y, c, alpha);
     };
