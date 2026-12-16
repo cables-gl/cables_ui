@@ -52,11 +52,12 @@ helperMeshes.getDefaultShader = function (cgl, options = {})
     let name = "defaultShader";
 
     if (options.billboarded)name = "defaultShaderBillboard";
+    if (options.light)name = "defaultShaderLight";
 
     if (!helperMeshes[name])
     {
         helperMeshes[name] = new Shader(cgl, "marker shader");
-        helperMeshes[name].setSource(overlayShaderVert, Shader.getDefaultFragmentShader(0.6, 0.6, 0.6));
+        helperMeshes[name].setSource(overlayShaderVert, options.light ? Shader.getDefaultFragmentShader(0.6, 0.5, 0.1) : Shader.getDefaultFragmentShader(0.6, 0.6, 0.6));
         if (options.billboarded)helperMeshes[name].toggleDefine("BILLBOARD", true);
     }
     return helperMeshes[name];
@@ -67,11 +68,12 @@ helperMeshes.getSelectedShader = function (cgl, options = {})
     let name = "selectedShader";
 
     if (options.billboarded)name = "selectedShaderBillboard";
+    if (options.light)name = "selectedShaderLight";
 
     if (!helperMeshes[name])
     {
         helperMeshes[name] = new Shader(cgl, "marker shader");
-        helperMeshes[name].setSource(overlayShaderVert, Shader.getDefaultFragmentShader(0, 1, 1));
+        helperMeshes[name].setSource(overlayShaderVert, options.light ? Shader.getDefaultFragmentShader(1, 0.85, 0.2) : Shader.getDefaultFragmentShader(0, 1, 1));
         if (options.billboarded)helperMeshes[name].toggleDefine("BILLBOARD", true);
     }
     return helperMeshes[name];
@@ -136,7 +138,7 @@ helperMeshes.drawCircle = function (op, size)
     helperMeshes.endFramebuffer(cgl);
 };
 
-helperMeshes.drawSphere = function (op, size)
+helperMeshes.drawSphere = function (op, size, options = {})
 {
     const cgl = op.patch.cgl;
 
@@ -219,8 +221,8 @@ helperMeshes.drawSphere = function (op, size)
     vec3.set(helperMeshes.SPHERE.vScale, size, size, size);
     mat4.scale(cgl.mvMatrix, cgl.mvMatrix, helperMeshes.SPHERE.vScale);
 
-    let shader = helperMeshes.getDefaultShader(cgl);
-    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl);
+    let shader = helperMeshes.getDefaultShader(cgl, options);
+    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl, options);
 
     shader.glPrimitive = cgl.gl.LINE_STRIP;
     helperMeshes.SPHERE.mesh.render(shader);
@@ -237,7 +239,7 @@ helperMeshes.drawSphere = function (op, size)
  * @param {number} radius radius of the base
  * @param {number} length distance from tip to base
  */
-helperMeshes.drawCone = function (op, radius, length)
+helperMeshes.drawCone = function (op, radius, length, options = {})
 {
     const cgl = op.patch.cgl;
 
@@ -283,8 +285,8 @@ helperMeshes.drawCone = function (op, radius, length)
     vec3.set(helperMeshes.CONE.vScale, radius, radius, length);
     mat4.scale(cgl.mvMatrix, cgl.mvMatrix, helperMeshes.CONE.vScale);
 
-    let shader = helperMeshes.getDefaultShader(cgl);
-    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl);
+    let shader = helperMeshes.getDefaultShader(cgl, options);
+    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl, options);
 
     shader.glPrimitive = cgl.gl.LINE_STRIP;
     helperMeshes.CONE.mesh.render(shader);
@@ -357,7 +359,7 @@ helperMeshes.drawAxisMarker = function (op, size)
     helperMeshes.endFramebuffer(cgl);
 };
 
-helperMeshes.drawLineSourceDest = function (op, sourceX, sourceY, sourceZ, destX, destY, destZ)
+helperMeshes.drawLineSourceDest = function (op, sourceX, sourceY, sourceZ, destX, destY, destZ, options = {})
 {
     const cgl = op.patch.cgl;
     if (!helperMeshes.ARROW_SRC_DST)
@@ -387,8 +389,8 @@ helperMeshes.drawLineSourceDest = function (op, sourceX, sourceY, sourceZ, destX
     cgl.pushModelMatrix();
     helperMeshes.startFramebuffer(cgl);
 
-    let shader = helperMeshes.getDefaultShader(cgl);
-    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl);
+    let shader = helperMeshes.getDefaultShader(cgl, options);
+    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl, options);
 
     helperMeshes.ARROW_SRC_DST.cube.render(shader);
     helperMeshes.count++;
@@ -397,7 +399,7 @@ helperMeshes.drawLineSourceDest = function (op, sourceX, sourceY, sourceZ, destX
     helperMeshes.endFramebuffer(cgl);
 };
 
-helperMeshes.drawArrow = function (op, sizeX, rotX, rotY, rotZ)
+helperMeshes.drawArrow = function (op, sizeX, rotX, rotY, rotZ, options = {})
 {
     const cgl = op.patch.cgl;
 
@@ -444,8 +446,8 @@ helperMeshes.drawArrow = function (op, sizeX, rotX, rotY, rotZ)
     if (rotY) mat4.rotateY(cgl.mvMatrix, cgl.mvMatrix, rotY * DEG2RAD);
     if (rotZ) mat4.rotateZ(cgl.mvMatrix, cgl.mvMatrix, rotZ * DEG2RAD);
 
-    let shader = helperMeshes.getDefaultShader(cgl);
-    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl);
+    let shader = helperMeshes.getDefaultShader(cgl, options);
+    if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl, options);
 
     helperMeshes.ARROW.cube.render(shader);
     helperMeshes.count++;
@@ -579,6 +581,21 @@ helperMeshes.drawCube = function (op, sizeX, sizeY, sizeZ)
 
     cgl.popModelMatrix();
     helperMeshes.endFramebuffer(cgl);
+};
+
+/**
+ * box for orthographic, frustum for perspective projections
+ *
+ * @param {import("cables").Op} op
+ * @param {mat4} viewProjMatrix
+ */
+helperMeshes.drawFrustum = function (op, viewProjMatrix)
+{
+    const cgl = op.patch.cgl;
+
+    cgl.pushModelMatrix();
+    if (mat4.invert(cgl.mMatrix, viewProjMatrix)) helperMeshes.drawCube(op, 1);
+    cgl.popModelMatrix();
 };
 
 helperMeshes.drawMarkerLayer = function (cgl, size)
