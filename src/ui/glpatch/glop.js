@@ -171,7 +171,7 @@ export default class GlOp extends Events
     #titlePending = false;
 
     /** @type {string} */
-    #pendingTitle = undefined;
+    #pendingTitle = "";
 
     /** @type {UiOp} */
     #op;
