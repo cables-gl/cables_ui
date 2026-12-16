@@ -2230,7 +2230,7 @@ export default class Gui extends Events
     {
         if (params == null && idx === undefined)
         {
-            for (let i = 0; i < this.#gizmos.length; i++) this.#gizmos[i].set(params);
+            for (let i = 0; i < this.#gizmos.length; i++) this.#gizmos[i]?.set(params);
             return;
         }
 

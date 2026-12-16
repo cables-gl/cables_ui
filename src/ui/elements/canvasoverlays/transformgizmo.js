@@ -84,8 +84,8 @@ export default class Gizmo
         function toScreen(trans)
         {
             const vp = cgl.getViewPort();
-            let x = vp[2] - (vp[2] * 0.5 - (trans[0] * vp[2] * 0.5) / trans[2]);
-            let y = vp[3] - (vp[3] * 0.5 + (trans[1] * vp[3] * 0.5) / trans[2]);
+            let x = vp[2] - (vp[2] * 0.5 - trans[0] * vp[2] * 0.5);
+            let y = vp[3] - (vp[3] * 0.5 + trans[1] * vp[3] * 0.5);
 
             if (cgl.canvas.styleMarginLeft) x += cgl.canvas.styleMarginLeft;
             if (cgl.canvas.styleMarginTop) y += cgl.canvas.styleMarginTop;
