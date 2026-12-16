@@ -75,7 +75,7 @@ class PortHtmlGenerator
             "colorClass": opNames.getNamespaceClassName(op.objName),
             "texts": GuiText,
             "user": gui.user,
-            "optitle": op.getTitle(),
+            "optitle": op.isCustomOp() ? "{" + op.getTitle() + "}" : op.getTitle(),
             "canEditOp": canEditOp,
             "opChanged": opChanged,
             "oldVersion": oldversion,

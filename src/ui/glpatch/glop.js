@@ -826,6 +826,8 @@ export default class GlOp extends Events
             title = mathStr;
         }
 
+        if (this.#op.isCustomOp()) title = "{" + title + "}";
+
         if (!this._glTitle)
         {
             this._glTitle = new GlText(this.#textWriter, title);

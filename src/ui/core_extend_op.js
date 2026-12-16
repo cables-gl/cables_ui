@@ -323,6 +323,15 @@ class UiOp extends Op
     }
 
     /**
+     * @returns {boolean}
+     */
+    isCustomOp()
+    {
+        return this.isPatchOp() ||
+            ["user", "patch"].includes(gui.opDocs.getOpDocByName(this.objName)?.opDir?.type);
+    }
+
+    /**
      * @param {string} id
      */
     getUiError(id)
