@@ -25,11 +25,11 @@ helperMeshes.startFramebuffer = function (cgl)
         });
     }
 
-    if (helperMeshes.FB.oldWidth != cgl.getViewPort()[2] || helperMeshes.FB.oldHeight != cgl.getViewPort()[3])
+    if (helperMeshes.FB.oldWidth != cgl.canvasWidth || helperMeshes.FB.oldHeight != cgl.canvasHeight)
     {
-        helperMeshes.FB.fb.setSize(cgl.getViewPort()[2], cgl.getViewPort()[3]);
-        helperMeshes.FB.oldWidth = cgl.getViewPort()[2];
-        helperMeshes.FB.oldHeight = cgl.getViewPort()[3];
+        helperMeshes.FB.fb.setSize(cgl.canvasWidth, cgl.canvasHeight);
+        helperMeshes.FB.oldWidth = cgl.canvasWidth;
+        helperMeshes.FB.oldHeight = cgl.canvasHeight;
     }
 
     helperMeshes.FB.fb.renderStart(cgl);
