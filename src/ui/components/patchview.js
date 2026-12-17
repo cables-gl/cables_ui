@@ -102,6 +102,8 @@ export default class PatchView extends Events
         corepatch.on(Patch.EVENT_OP_DELETED, (op) => { if (!undo.paused()) gui.savedState.setUnSaved("onOpDelete", op.getSubPatch()); });
         corepatch.on("onLink", (p1, p2) => { if (!undo.paused()) gui.savedState.setUnSaved("onLink", p1.op.getSubPatch() || p2.op.getSubPatch()); });
         corepatch.on(Link.EVENT_UNLINK, (p1, p2) => { if (!undo.paused()) gui.savedState.setUnSaved("onUnLink", p1.op.getSubPatch() || p2.op.getSubPatch()); });
+
+        corepatch.on("subpatchExpose", this._restoreSubPatchInputOutputOps.bind(this));
     }
 
     get element() { return this._element || PatchView.getElement(); }
@@ -1381,6 +1383,42 @@ export default class PatchView extends Events
     }
 
     /**
+     * @param {string} patchId
+     * @returns {Op[]} created ops
+     */
+    _createMissingSubPatchInputOutputOps(patchId)
+    {
+        const created = [];
+        for (const name of [defaultOps.defaultOpNames.subPatchInput2, defaultOps.defaultOpNames.subPatchOutput2])
+        {
+            if (this._p.getSubPatchOpsByName(patchId, name).length > 0) continue;
+            const op = this._p.addOp(name, { "subPatch": patchId, "translate": { "x": 0, "y": 0 } });
+            if (op) created.push(op);
+        }
+        if (created.length) this._p.clearSubPatchCache(patchId);
+        return created;
+    }
+
+    /**
+     * @param {string} patchId
+     */
+    _restoreSubPatchInputOutputOps(patchId)
+    {
+        const outerOp = this._p.getSubPatchOuterOp(patchId);
+        if (!outerOp || !outerOp.initInnerPorts) return;
+
+        const wasPaused = undo.paused();
+        undo.pause(); // not an edit by the user: no undo step, not unsaved
+        const created = this._createMissingSubPatchInputOutputOps(patchId);
+        if (created.length)
+        {
+            outerOp.initInnerPorts(created);
+            this.setPositionSubPatchInputOutputOps(patchId);
+        }
+        if (!wasPaused) undo.resume();
+    }
+
+    /**
      * @param {string} [patchId]
      */
     setPositionSubPatchInputOutputOps(patchId)
@@ -1389,16 +1427,10 @@ export default class PatchView extends Events
 
         if (!patchId) return;
 
+        this._createMissingSubPatchInputOutputOps(patchId);
+
         let patchInputOPs = this._p.getSubPatchOpsByName(patchId, defaultOps.defaultOpNames.subPatchInput2);
         let patchOutputOPs = this._p.getSubPatchOpsByName(patchId, defaultOps.defaultOpNames.subPatchOutput2);
-
-        if (patchInputOPs.length == 0)
-        {
-            if (this._p.clearSubPatchCache) this._p.clearSubPatchCache(patchId);
-
-            this._p.addOp(defaultOps.defaultOpNames.subPatchInput2, { "subPatch": patchId, "translate": { "x": 0, "y": 0 } });
-            this._p.addOp(defaultOps.defaultOpNames.subPatchOutput2, { "subPatch": patchId, "translate": { "x": 0, "y": 0 } });
-        }
 
         if (patchInputOPs.length > 1) this._log.warn("too many input ops?");
         if (patchOutputOPs.length > 1) this._log.warn("too many output ops?");
