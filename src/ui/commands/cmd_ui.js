@@ -45,6 +45,12 @@ class CmdUi
             "icon": "file"
         },
         {
+            "cmd": "Toggle Overlays",
+            "category": "ui",
+            "func": CmdUi.toggleOverlays,
+            "icon": "box-dashed"
+        },
+        {
             "cmd": "Toggle Side Panel",
             "category": "ui",
             "keybindable": true,
