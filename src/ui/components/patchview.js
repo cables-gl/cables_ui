@@ -882,7 +882,7 @@ export default class PatchView extends Events
             const op = ops[i];
             if (op)
             {
-                if ((op.uiAttribs.subPatch || 0) == subPatch && !op.uiAttribs.selected)
+                if ((op.uiAttribs.subPatch || 0) == subPatch)
                 {
                     op.uiAttr({ "selected": true });
 
