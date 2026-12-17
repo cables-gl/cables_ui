@@ -1,4 +1,4 @@
-import { mat4, vec3 } from "gl-matrix";
+import { mat4, quat, vec3 } from "gl-matrix";
 import { Framebuffer2, Geometry, Mesh, Shader, Uniform } from "cables-corelibs";
 import { DEG2RAD } from "cables-corelibs/cgl/cgl_utils.js";
 import { nl } from "cables-corelibs/cg/constants.js";
@@ -138,6 +138,94 @@ helperMeshes.drawCircle = function (op, size)
     helperMeshes.endFramebuffer(cgl);
 };
 
+/**
+ * @param {CglContext} cgl
+ * @param {boolean} dashed
+ */
+function getCircleMesh(cgl, dashed)
+{
+    const name = dashed ? "CIRCLE_DASHED" : "CIRCLE";
+    if (!helperMeshes[name])
+    {
+        const verts = [];
+        const segments = 128;
+
+        // dashed is drawn as LINES, which only connects every other pair of vertices
+        const numVerts = dashed ? segments : segments + 1;
+        for (let i = 0; i < numVerts; i++)
+        {
+            const rad = (360 / segments) * i * DEG2RAD;
+            verts.push(Math.cos(rad), Math.sin(rad), 0);
+        }
+
+        const geom = new Geometry("circle marker");
+        geom.setPointVertices(verts);
+        geom.setTexCoords(new Array(verts.length / 3 * 2).fill(0));
+        geom.vertexNormals = verts.slice();
+        helperMeshes[name] = new Mesh(cgl, geom);
+    }
+    return helperMeshes[name];
+}
+
+const outlineMatrix = mat4.create();
+const outlineQuat = quat.create();
+const outlineNormal = vec3.create();
+const outlineCenter = vec3.create();
+const outlineScale = vec3.create();
+const axisZ = vec3.fromValues(0, 0, 1);
+
+/**
+ * visible edge of a unit sphere in the current model matrix, seen from the camera
+ *
+ * @param {CglContext} cgl
+ * @param {Shader} shader
+ * @param {boolean} dashed
+ */
+function drawSphereOutline(cgl, shader, dashed)
+{
+    mat4.multiply(outlineMatrix, cgl.vMatrix, cgl.mMatrix);
+    mat4.invert(outlineMatrix, outlineMatrix);
+
+    let offset = 0;
+    let radius = 1;
+
+    const isOrthographic = cgl.pMatrix[15] == 1;
+    if (isOrthographic)
+    {
+        vec3.set(outlineNormal, outlineMatrix[8], outlineMatrix[9], outlineMatrix[10]);
+    }
+    else
+    {
+        vec3.set(outlineNormal, outlineMatrix[12], outlineMatrix[13], outlineMatrix[14]);
+        const dist = vec3.length(outlineNormal);
+        if (dist <= 1) return; // camera is inside, there is no visible edge
+
+        // perspective: the edge is in front of the center and smaller than the radius
+        offset = 1 / dist;
+        radius = Math.sqrt(1 - offset * offset);
+    }
+
+    vec3.normalize(outlineNormal, outlineNormal);
+    vec3.scale(outlineCenter, outlineNormal, offset);
+    vec3.set(outlineScale, radius, radius, radius);
+    quat.rotationTo(outlineQuat, axisZ, outlineNormal);
+    mat4.fromRotationTranslationScale(outlineMatrix, outlineQuat, outlineCenter, outlineScale);
+
+    cgl.pushModelMatrix();
+    mat4.multiply(cgl.mMatrix, cgl.mMatrix, outlineMatrix);
+    shader.glPrimitive = dashed ? cgl.gl.LINES : cgl.gl.LINE_STRIP;
+    getCircleMesh(cgl, dashed).render(shader);
+    cgl.popModelMatrix();
+}
+
+/**
+ * @param {Op} op
+ * @param {number} size radius
+ * @param {Object} [options]
+ * @param {boolean} [options.outline] only draw the outline facing the camera, without the axis circles
+ * @param {boolean} [options.dashed] same as outline, but dashed, e.g. for a falloff
+ * @param {boolean} [options.light]
+ */
 helperMeshes.drawSphere = function (op, size, options = {})
 {
     const cgl = op.patch.cgl;
@@ -224,8 +312,12 @@ helperMeshes.drawSphere = function (op, size, options = {})
     let shader = helperMeshes.getDefaultShader(cgl, options);
     if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl, options);
 
-    shader.glPrimitive = cgl.gl.LINE_STRIP;
-    helperMeshes.SPHERE.mesh.render(shader);
+    if (!options.outline && !options.dashed)
+    {
+        shader.glPrimitive = cgl.gl.LINE_STRIP;
+        helperMeshes.SPHERE.mesh.render(shader);
+    }
+    drawSphereOutline(cgl, shader, !!options.dashed);
     helperMeshes.count++;
     cgl.popModelMatrix();
 
