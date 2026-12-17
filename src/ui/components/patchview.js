@@ -1449,28 +1449,24 @@ export default class PatchView extends Events
 
         if (patchInputOP)
         {
-            let y = Math.min(patchInputOP.uiAttribs.translate.y, b.minY - gluiconfig.newOpDistanceY * 2);
-
             patchInputOP.setUiAttribs(
                 {
                     "translate":
                     {
                         "x": x,
-                        "y": y
+                        "y": b.minY - gluiconfig.newOpDistanceY * 2
                     }
                 });
         }
 
         if (patchOutputOP)
         {
-            let y = Math.max(patchOutputOP.uiAttribs.translate.y, b.maxY + gluiconfig.newOpDistanceY * 2);
-
             patchOutputOP.setUiAttribs(
                 {
                     "translate":
                     {
                         "x": x,
-                        "y": y
+                        "y": b.maxY + gluiconfig.newOpDistanceY * 2
                     }
                 });
         }
