@@ -5,6 +5,7 @@ export default class TransformsIcon
 {
     #opName = "";
     #text = "";
+    #hotkeys = [];
     #hovering = false;
     #eleCenter = null;
     #eleIcon = null;
@@ -68,7 +69,7 @@ export default class TransformsIcon
     }
 
     /**
-     * shown over the canvas icon bar while hovering
+     * shown over the canvas icon bar while hovering, after the gizmo hotkeys
      *
      * @param {string} opName
      * @param {string} txt
@@ -85,14 +86,41 @@ export default class TransformsIcon
     #setHover(b)
     {
         this.#hovering = b;
+        gui.transformOverlay.setHover(this._id, b);
         const el = ele.byId("canvasHoverText");
         el.replaceChildren();
         if (!b) return;
+
+        for (const [key, title] of this.#hotkeys)
+        {
+            const elKey = document.createElement("code");
+            elKey.classList.add("key");
+            elKey.textContent = key;
+            const elHotkey = document.createElement("span");
+            elHotkey.classList.add("hotkey");
+            elHotkey.append(elKey, " " + title);
+            el.append(elHotkey);
+        }
 
         const elName = document.createElement("span");
         elName.classList.add("opname");
         elName.textContent = this.#opName;
         el.append(elName, " " + this.#text);
+    }
+
+    /**
+     * gizmos of the op besides translate, without any there is nothing to switch and no hotkeys are shown
+     *
+     * @param {boolean} rotate
+     * @param {boolean} scale
+     */
+    setGizmos(rotate, scale)
+    {
+        this.#hotkeys = [];
+        if (!rotate && !scale) return;
+        this.#hotkeys.push(["t", "translate"]);
+        if (rotate) this.#hotkeys.push(["r", "rotate"]);
+        if (scale) this.#hotkeys.push(["s", "scale"]);
     }
 
     /**

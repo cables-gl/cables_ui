@@ -20,8 +20,8 @@ import { InputBindings } from "../inputbindings.js";
 export default class KeyBindingsManager extends Events
 {
 
-    /** @type {Set<string>} */
-    #modes = new Set();
+    /** @type {Map<string, boolean|(() => boolean)>} */
+    #modes = new Map();
 
     constructor()
     {
@@ -138,20 +138,21 @@ export default class KeyBindingsManager extends Events
 
     /**
      * @param {string} name
-     * @param {boolean} on
+     * @param {boolean|(() => boolean)} on a function is asked on every key press
      */
     setContextMode(name, on)
     {
-        if (on) this.#modes.add(name);
+        if (on) this.#modes.set(name, on);
         else this.#modes.delete(name);
     }
 
     /**
-     * keys with an active mode first, then keys without mode
+     * keys with an active mode first, the mode activated last wins, then keys without mode
      */
     #orderedKeys()
     {
-        const withMode = this._keys.filter((k) => { return k.options.contextMode && this.#modes.has(k.options.contextMode); });
+        const modes = [...this.#modes].filter(([_name, on]) => { return typeof on == "function" ? on() : on; }).map(([name]) => { return name; });
+        const withMode = modes.reverse().flatMap((mode) => { return this._keys.filter((k) => { return k.options.contextMode == mode; }); });
         const plain = this._keys.filter((k) => { return !k.options.contextMode; });
         return withMode.concat(plain);
     }
@@ -162,11 +163,11 @@ export default class KeyBindingsManager extends Events
         if (gui.inputBindings && gui.inputBindings.handleKey(e)) return;
 
         const keys = this.#orderedKeys();
-        let firedMode = false;
+        let firedMode = null;
         for (let i = 0; i < keys.length; i++)
         {
             const k = keys[i];
-            if (firedMode && !k.options.contextMode) break;
+            if (firedMode && k.options.contextMode != firedMode) break;
 
             if (!k.options.ignoreInput && document.activeElement && (document.activeElement.tagName == "INPUT" || document.activeElement.tagName == "TEXTAREA" || document.activeElement.classList.contains("cm-content"))) continue;
 
@@ -193,7 +194,7 @@ export default class KeyBindingsManager extends Events
 
                 if (k.cb) k.cb(e);
                 else this._log.warn("[keys] key event has no callback", k);
-                if (k.options.contextMode) firedMode = true;
+                if (k.options.contextMode) firedMode = k.options.contextMode;
 
                 if (!e.dontPreventDefault) e.preventDefault();
 
@@ -218,11 +219,11 @@ export default class KeyBindingsManager extends Events
         if (gui.inputBindings && gui.inputBindings.handleKey(e)) return;
 
         const keys = this.#orderedKeys();
-        let firedMode = false;
+        let firedMode = null;
         for (let i = 0; i < keys.length; i++)
         {
             const k = keys[i];
-            if (firedMode && !k.options.contextMode) break;
+            if (firedMode && k.options.contextMode != firedMode) break;
 
             if (k.key != (e.key + "").toLowerCase() || k.event != "down") continue;
 
@@ -244,7 +245,7 @@ export default class KeyBindingsManager extends Events
 
                 if (k.cb) k.cb(e);
                 else this._log.warn("[keys] key event has no callback", k);
-                if (k.options.contextMode) firedMode = true;
+                if (k.options.contextMode) firedMode = k.options.contextMode;
 
                 if (!e.dontPreventDefault) e.preventDefault();
 

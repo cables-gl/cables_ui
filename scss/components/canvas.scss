@@ -18,7 +18,6 @@
     z-index: 11111;
     cursor:pointer;
 }
-.transformSpot:hover,
 .transformSpot.highlight
 {
     background-color: white;
@@ -46,7 +45,10 @@
         background-color: white;
     }
 }
-.transformSpot.transformSpotIcon:hover,
+.transformSpot.transformSpotIcon:hover .icon
+{
+    background-color: var(--color-special);
+}
 .transformSpot.transformSpotIcon.highlight
 {
     background-color: var(--color-special);
@@ -78,6 +80,46 @@
     &:hover
     {
         border:1px solid white;
+    }
+
+    &.gizmoSquare
+    {
+        border-radius: 0;
+    }
+}
+
+.gizmoRings
+{
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    z-index: $zindex_over;
+    pointer-events: none;
+
+    path
+    {
+        fill: none;
+    }
+
+    .gizmoRing
+    {
+        stroke-width: 2;
+    }
+
+    g:hover .gizmoRing
+    {
+        stroke-width: 4;
+    }
+
+    .gizmoRingGrab
+    {
+        stroke: transparent;
+        stroke-width: 14;
+        pointer-events: stroke;
+        cursor: pointer;
     }
 }
 
@@ -123,6 +165,11 @@
         &:empty
         {
             display: none;
+        }
+
+        .hotkey
+        {
+            margin-right: 10px;
         }
 
         .opname

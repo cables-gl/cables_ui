@@ -3,6 +3,11 @@ import TransformsIcon from "./transformsicon.js";
 
 export default class TransformsOverlay
 {
+    static KEY_CONTEXT_MODE = "gizmo";
+
+    /** @type {string} */
+    #hoverId = null;
+
     constructor()
     {
 
@@ -28,17 +33,41 @@ export default class TransformsOverlay
         }
     }
 
+    /**
+     * op id hovering
+     */
+    get hoverId()
+    {
+        return this.#hoverId;
+    }
+
+    /**
+     * @param {string} id
+     * @param {boolean} b
+     */
+    setHover(id, b)
+    {
+        if (!b && this.#hoverId != id) return;
+        this.#hoverId = b ? id : null;
+    }
+
+    /**
+     * @param {string} id
+     */
+    select(id)
+    {
+        const op = gui.corePatch().getOpById(id);
+        if (!op) return;
+
+        this._lastClicked = id;
+        gui.patchView.setCurrentSubPatch(op.uiAttribs.subPatch || 0);
+        gui.patchView.centerSelectOp(id);
+        gui.opParams.show(id);
+        gui.patchView.focus();
+    }
+
     click(screenPos)
     {
-        const activateTransform = (op, id) =>
-        {
-            this._lastClicked = id;
-            gui.patchView.setCurrentSubPatch(op.uiAttribs.subPatch || 0);
-            gui.patchView.centerSelectOp(id);
-            gui.opParams.show(id);
-            gui.patchView.focus();
-        };
-
         let found = [];
         let foundIds = [];
 
@@ -59,10 +88,7 @@ export default class TransformsOverlay
         if (i == -1)i = 0;
         if (i > found.length - 1)i = 0;
 
-        const trans = this._transforms[found[i]];
-        const op = gui.corePatch().getOpById(trans.id);
-
-        activateTransform(op, trans.id);
+        this.select(this._transforms[found[i]].id);
     }
 
     /**
@@ -72,10 +98,9 @@ export default class TransformsOverlay
      * @param {number} x
      * @param {number} y
      * @param {number} z
-     * @param {string} [text] shown after the op name if the op has no comment, e.g. the name of a body
-     * @param {string} [icon] icon name without "icon-" prefix, e.g. "lightbulb"
+     * @param {object} [options] see gui.setTransform
      */
-    add(cgl, id, x, y, z, text, icon)
+    add(cgl, id, x, y, z, options = {})
     {
         if (gui.isRemoteClient) return;
         this._transforms[id] = this._transforms[id] || new TransformsIcon(cgl, id);
@@ -83,8 +108,9 @@ export default class TransformsOverlay
 
         const op = gui.corePatch().getOpById(id);
         const comment = (op?.uiAttribs.comment || "").trim().split("\n")[0];
-        this._transforms[id].setText(op?.shortName || "", comment ? "// " + comment : text || "");
-        this._transforms[id].setIcon(icon);
+        this._transforms[id].setText(op?.shortName || "", comment ? "// " + comment : options.text || "");
+        this._transforms[id].setIcon(options.icon);
+        this._transforms[id].setGizmos(options.rotate, options.scale);
         this._transforms[id].setHighlight(!!op?.uiAttribs.selected);
 
         if (performance.now() - this._lastCheck > 50)

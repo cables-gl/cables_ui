@@ -128,6 +128,7 @@ export default class Gui extends Events
 
     /** @type {Gizmo[]} */
     #gizmos = [];
+    #gizmoMode = Gizmo.MODE_TRANSLATE;
 
     #oldCanvasWidth = 0;
     #oldCanvasHeight = 0;
@@ -1872,6 +1873,16 @@ export default class Gui extends Events
             else e.dontPreventDefault = true;
         });
 
+        const gizmoKeyOptions = { "contextMode": TransformsOverlay.KEY_CONTEXT_MODE, "displayGroup": "Gizmo, while hovering the canvas", "ignoreInput": true };
+        this.keys.key("t", "Translate gizmo", "down", null, gizmoKeyOptions, () => { this.#setGizmoMode(Gizmo.MODE_TRANSLATE); });
+        this.keys.key("r", "Rotate gizmo", "down", null, gizmoKeyOptions, () => { this.#setGizmoMode(Gizmo.MODE_ROTATE); });
+        this.keys.key("s", "Scale gizmo", "down", null, gizmoKeyOptions, () => { this.#setGizmoMode(Gizmo.MODE_SCALE); });
+
+        const canvasContainer = ele.byId("cablescanvas");
+        const hasGizmo = () => { return !!this.transformOverlay.hoverId || this.#gizmos.some((g) => { return g && !g.hidden; }); };
+        canvasContainer.addEventListener("pointerenter", () => { this.keys.setContextMode(TransformsOverlay.KEY_CONTEXT_MODE, hasGizmo); });
+        canvasContainer.addEventListener("pointerleave", () => { this.keys.setContextMode(TransformsOverlay.KEY_CONTEXT_MODE, false); });
+
         this.keys.key("s", "Save patch as new patch", "down", null, { "cmdCtrl": true, "shiftKey": true }, () =>
         {
             CmdPatch.saveAs();
@@ -2218,7 +2229,21 @@ export default class Gui extends Events
     }
 
     /**
-     * @param {null} params
+     * switch the gizmo, selects the op of the hovered icon if needed
+     *
+     * @param {string} mode
+     */
+    #setGizmoMode(mode)
+    {
+        if (this.#gizmos.some((g) => { return g?.dragging; })) return;
+        this.#gizmoMode = mode;
+
+        const id = this.transformOverlay.hoverId;
+        if (id && !this.corePatch().getOpById(id)?.isCurrentUiOp()) this.transformOverlay.select(id);
+    }
+
+    /**
+     * @param {import("./elements/canvasoverlays/transformgizmo.js").GizmoParams|null} params
      * @param {number} [idx]
      */
     setTransformGizmo(params, idx)
@@ -2238,7 +2263,7 @@ export default class Gui extends Events
             return;
         }
 
-        this.#gizmos[idx].set(params);
+        this.#gizmos[idx].set(params, this.#gizmoMode);
     }
 
     /**
@@ -2247,12 +2272,14 @@ export default class Gui extends Events
      * @param {number} y
      * @param {number} z
      * @param {object} [options]
-     * @param {string} [options.text]
+     * @param {string} [options.text] shown after the op name if the op has no comment, e.g. the name of a body
      * @param {string} [options.icon] icon name without "icon-" prefix, e.g. "lightbulb"
+     * @param {boolean} [options.rotate] op passes rotation ports to setTransformGizmo
+     * @param {boolean} [options.scale] op passes scale ports to setTransformGizmo
      */
     setTransform(id, x, y, z, options = {})
     {
-        if (this.shouldDrawOverlay) this.transformOverlay.add(this.corePatch().cgl, id, x, y, z, options.text, options.icon);
+        if (this.shouldDrawOverlay) this.transformOverlay.add(this.corePatch().cgl, id, x, y, z, options);
     }
 
     /**
