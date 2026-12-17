@@ -73,7 +73,8 @@ helperMeshes.getSelectedShader = function (cgl, options = {})
     if (!helperMeshes[name])
     {
         helperMeshes[name] = new Shader(cgl, "marker shader");
-        helperMeshes[name].setSource(overlayShaderVert, options.light ? Shader.getDefaultFragmentShader(1, 0.85, 0.2) : Shader.getDefaultFragmentShader(0, 1, 1));
+        const special = chroma(getComputedStyle(document.documentElement).getPropertyValue("--color-special").trim()).gl();
+        helperMeshes[name].setSource(overlayShaderVert, options.light ? Shader.getDefaultFragmentShader(1, 0.85, 0.2) : Shader.getDefaultFragmentShader(special[0], special[1], special[2]));
         if (options.billboarded)helperMeshes[name].toggleDefine("BILLBOARD", true);
     }
     return helperMeshes[name];
@@ -215,6 +216,7 @@ function drawSphereOutline(cgl, shader, dashed)
     mat4.multiply(cgl.mMatrix, cgl.mMatrix, outlineMatrix);
     shader.glPrimitive = dashed ? cgl.gl.LINES : cgl.gl.LINE_STRIP;
     getCircleMesh(cgl, dashed).render(shader);
+    shader.glPrimitive = cgl.gl.LINE_STRIP; // the shader is shared and overrides the primitive of other helper meshes
     cgl.popModelMatrix();
 }
 
@@ -605,7 +607,47 @@ helperMeshes.drawXPlane = function (op, sizeX, rotX, rotY, rotZ)
     helperMeshes.endFramebuffer(cgl);
 };
 
-helperMeshes.drawCube = function (op, sizeX, sizeY, sizeZ)
+/**
+ * @param {CglContext} cgl
+ */
+function getDashedCubeMesh(cgl)
+{
+    if (!helperMeshes.CUBE_DASHED)
+    {
+        const verts = [];
+        const dashes = 16;
+        const segments = dashes * 2 - 1; // starts and ends with a dash, so corners are closed
+
+        for (let axis = 0; axis < 3; axis++)
+            for (const a of [-1, 1])
+                for (const b of [-1, 1])
+                    for (let i = 0; i <= segments; i++)
+                    {
+                        const v = [0, 0, 0];
+                        v[axis] = (i / segments) * 2 - 1;
+                        v[(axis + 1) % 3] = a;
+                        v[(axis + 2) % 3] = b;
+                        verts.push(...v);
+                    }
+
+        const geom = new Geometry("dashed cube marker");
+        geom.setPointVertices(verts);
+        geom.setTexCoords(new Array(verts.length / 3 * 2).fill(0));
+        geom.vertexNormals = verts.slice();
+        helperMeshes.CUBE_DASHED = new Mesh(cgl, geom);
+    }
+    return helperMeshes.CUBE_DASHED;
+}
+
+/**
+ * @param {Op} op
+ * @param {number} sizeX half of the width
+ * @param {number} [sizeY] default sizeX
+ * @param {number} [sizeZ] default sizeX
+ * @param {Object} [options]
+ * @param {boolean} [options.dashed] e.g. for a falloff
+ */
+helperMeshes.drawCube = function (op, sizeX, sizeY, sizeZ, options = {})
 {
     const cgl = op.patch.cgl;
 
@@ -668,7 +710,14 @@ helperMeshes.drawCube = function (op, sizeX, sizeY, sizeZ)
     let shader = helperMeshes.getDefaultShader(cgl);
     if (gui.patchView.isCurrentOp(op)) shader = helperMeshes.getSelectedShader(cgl);
 
-    helperMeshes.CUBE.mesh.render(shader);
+    if (options.dashed)
+    {
+        shader.glPrimitive = cgl.gl.LINES;
+        getDashedCubeMesh(cgl).render(shader);
+    }
+
+    shader.glPrimitive = cgl.gl.LINE_STRIP;
+    if (!options.dashed) helperMeshes.CUBE.mesh.render(shader);
     helperMeshes.count++;
 
     cgl.popModelMatrix();
