@@ -144,7 +144,7 @@ helperMeshes.drawCircle = function (op, size)
  */
 function getCircleMesh(cgl, dashed)
 {
-    const name = dashed ? "CIRCLE_DASHED" : "CIRCLE";
+    const name = dashed ? "SPHERE_OUTLINE_DASHED" : "SPHERE_OUTLINE";
     if (!helperMeshes[name])
     {
         const verts = [];
