@@ -225,6 +225,16 @@ export default class Gizmo
         this.setParams(tempParams);
     }
 
+    /**
+     * not using port.isLinked(), it is also true for animated ports, which can be dragged
+     *
+     * @param {Port} port
+     */
+    #isEditable(port)
+    {
+        return port.links.length == 0 && !port.isBoundToVar();
+    }
+
     setParams(params)
     {
         this.#params = params;
@@ -418,38 +428,46 @@ export default class Gizmo
         }
 
         this.hidden = false;
-        this.lineX.show();
-        this.lineZ.show();
-        this.lineY.show();
+
+        const freeX = this.#isEditable(params.posX);
+        const freeY = this.#isEditable(params.posY);
+        const freeZ = this.#isEditable(params.posZ);
+
+        if (freeX) this.lineX.show();
+        else this.lineX.hide();
+        if (freeY) this.lineY.show();
+        else this.lineY.hide();
+        if (freeZ) this.lineZ.show();
+        else this.lineZ.hide();
 
         this.#eleCenter.style.display = "block";
         this.#eleCenter.style.left = params.x + "px";
         this.#eleCenter.style.top = params.y + "px";
 
-        this.#eleXZ.style.display = "block";
+        this.#eleXZ.style.display = freeX && freeZ ? "block" : "none";
         this.#eleXZ.style.left = (params.xx + params.zx) / 2 + "px";
         this.#eleXZ.style.top = (params.xy + params.zy) / 2 + "px";
         this.#eleXZ.style.transform = this.#getPlaneTransform(params.xx, params.xy, params.zx, params.zy);
 
-        this.#eleXY.style.display = "block";
+        this.#eleXY.style.display = freeX && freeY ? "block" : "none";
         this.#eleXY.style.left = (params.xx + params.yx) / 2 + "px";
         this.#eleXY.style.top = (params.xy + params.yy) / 2 + "px";
         this.#eleXY.style.transform = this.#getPlaneTransform(params.xx, params.xy, params.yx, params.yy);
 
-        this.#eleYZ.style.display = "block";
+        this.#eleYZ.style.display = freeY && freeZ ? "block" : "none";
         this.#eleYZ.style.left = (params.zx + params.yx) / 2 + "px";
         this.#eleYZ.style.top = (params.zy + params.yy) / 2 + "px";
         this.#eleYZ.style.transform = this.#getPlaneTransform(params.zx, params.zy, params.yx, params.yy);
 
-        this.#eleX.style.display = "block";
+        this.#eleX.style.display = freeX ? "block" : "none";
         this.#eleX.style.left = params.xx + "px";
         this.#eleX.style.top = params.xy + "px";
 
-        this.#eleY.style.display = "block";
+        this.#eleY.style.display = freeY ? "block" : "none";
         this.#eleY.style.left = params.yx + "px";
         this.#eleY.style.top = params.yy + "px";
 
-        this.#eleZ.style.display = "block";
+        this.#eleZ.style.display = freeZ ? "block" : "none";
         this.#eleZ.style.left = params.zx + "px";
         this.#eleZ.style.top = params.zy + "px";
 
