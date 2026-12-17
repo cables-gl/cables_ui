@@ -2243,6 +2243,15 @@ export default class Gui extends Events
     }
 
     /**
+     * @param {string[]} modes available modes of the op
+     */
+    cycleGizmoMode(modes)
+    {
+        const current = Math.max(0, modes.indexOf(this.#gizmoMode)); // translate is shown if the mode is not available
+        this.#setGizmoMode(modes[(current + 1) % modes.length]);
+    }
+
+    /**
      * @param {import("./elements/canvasoverlays/transformgizmo.js").GizmoParams|null} params
      * @param {number} [idx]
      */

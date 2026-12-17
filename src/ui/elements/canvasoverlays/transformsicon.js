@@ -1,5 +1,6 @@
 import { ele } from "cables-shared-client";
 import { gui } from "../../gui.js";
+import Gizmo from "./transformgizmo.js";
 
 export default class TransformsIcon
 {
@@ -28,9 +29,17 @@ export default class TransformsIcon
         this.#eleCenter.dataset.info = "overlay_icon";
         this.#container.appendChild(this.#eleCenter);
 
-        this.#eleCenter.addEventListener("click", () =>
+        this.#eleCenter.addEventListener("click", (e) =>
         {
-            gui.transformOverlay.click(this._screenPos);
+            // the second click of a doubleclick would select the next overlapping icon
+            if (e.detail < 2) gui.transformOverlay.click(this._screenPos);
+        });
+        this.#eleCenter.addEventListener("dblclick", () => { this.#cycleGizmo(); });
+        this.#eleCenter.addEventListener("contextmenu", (e) =>
+        {
+            e.preventDefault();
+            e.stopPropagation();
+            this.#cycleGizmo();
         });
         this.#eleCenter.addEventListener("pointerenter", () => { this.#setHover(true); });
         this.#eleCenter.addEventListener("pointerleave", () => { this.#setHover(false); });
@@ -91,14 +100,14 @@ export default class TransformsIcon
         el.replaceChildren();
         if (!b) return;
 
-        for (const [key, title] of this.#hotkeys)
+        for (const [key, mode] of this.#hotkeys)
         {
             const elKey = document.createElement("code");
             elKey.classList.add("key");
             elKey.textContent = key;
             const elHotkey = document.createElement("span");
             elHotkey.classList.add("hotkey");
-            elHotkey.append(elKey, " " + title);
+            elHotkey.append(elKey, " " + mode);
             el.append(elHotkey);
         }
 
@@ -106,6 +115,11 @@ export default class TransformsIcon
         elName.classList.add("opname");
         elName.textContent = this.#opName;
         el.append(elName, " " + this.#text);
+    }
+
+    #cycleGizmo()
+    {
+        if (this.#hotkeys.length) gui.cycleGizmoMode(this.#hotkeys.map(([_key, mode]) => { return mode; }));
     }
 
     /**
@@ -118,9 +132,9 @@ export default class TransformsIcon
     {
         this.#hotkeys = [];
         if (!rotate && !scale) return;
-        this.#hotkeys.push(["t", "translate"]);
-        if (rotate) this.#hotkeys.push(["r", "rotate"]);
-        if (scale) this.#hotkeys.push(["s", "scale"]);
+        this.#hotkeys.push(["t", Gizmo.MODE_TRANSLATE]);
+        if (rotate) this.#hotkeys.push(["r", Gizmo.MODE_ROTATE]);
+        if (scale) this.#hotkeys.push(["s", Gizmo.MODE_SCALE]);
     }
 
     /**
