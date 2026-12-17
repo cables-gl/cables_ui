@@ -186,12 +186,9 @@ export default class TransformsIcon
         }
         else
         {
-            const vp = this._cgl.getViewPort();
-            const x = vp[2] - (vp[2] * 0.5 - trans[0] * vp[2] * 0.5);
-            const y = vp[3] - (vp[3] * 0.5 + trans[1] * vp[3] * 0.5);
-
-            this._screenPos[0] = x / this._cgl.pixelDensity;
-            this._screenPos[1] = y / this._cgl.pixelDensity;
+            const screen = Gizmo.ndcToCanvasParent(this._cgl, trans);
+            this._screenPos[0] = screen.x;
+            this._screenPos[1] = screen.y;
         }
     }
 

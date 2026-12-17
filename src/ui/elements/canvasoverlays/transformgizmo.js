@@ -62,6 +62,25 @@ export default class Gizmo
     static EVENT_GUI_GIZMO_MOVE = "gizmoMove";
 
     /**
+     *
+     * @param {CglContext} cgl
+     * @param {vec3} ndc normalized device coordinates
+     */
+    static ndcToCanvasParent(cgl, ndc)
+    {
+        const canvas = cgl.canvas;
+        const w = cgl.canvasWidth / cgl.pixelDensity;
+        const h = cgl.canvasHeight / cgl.pixelDensity;
+
+        const scale = new DOMMatrix(canvas.style.transform).a;
+
+        return {
+            "x": (canvas.styleMarginLeft || 0) + w * 0.5 + ndc[0] * w * 0.5 * scale,
+            "y": (canvas.styleMarginTop || 0) + h * 0.5 - ndc[1] * h * 0.5 * scale
+        };
+    }
+
+    /**
      * @param {CglContext} cgl
      */
     constructor(cgl)
@@ -389,19 +408,7 @@ export default class Gizmo
         const cgl = this._cgl;
         if (!cgl) return;
         cgl.pushModelMatrix();
-        function toScreen(trans)
-        {
-            const vp = cgl.getViewPort();
-            let x = vp[2] - (vp[2] * 0.5 - trans[0] * vp[2] * 0.5);
-            let y = vp[3] - (vp[3] * 0.5 + trans[1] * vp[3] * 0.5);
-
-            if (cgl.canvas.styleMarginLeft) x += cgl.canvas.styleMarginLeft;
-            if (cgl.canvas.styleMarginTop) y += cgl.canvas.styleMarginTop;
-
-            x /= cgl.pixelDensity;
-            y /= cgl.pixelDensity;
-            return { "x": x, "y": y };
-        }
+        const toScreen = (trans) => { return Gizmo.ndcToCanvasParent(cgl, trans); };
 
         function distance(x1, y1, x2, y2)
         {
