@@ -223,6 +223,10 @@ export default class ScConnection extends Events
             }
 
             const json = gui.corePatch().serialize({ "asObject": true });
+
+            // subpatch op inner ops are created by the subpatch op itself, sending them too duplicates them in the receiver
+            json.ops = json.ops.filter((op) => { return !op.uiAttribs.blueprintSubpatch2 && !(op.uiAttribs.subPatch && String(op.uiAttribs.subPatch).indexOf("bp2sub_") == 0); });
+
             const payload = {
                 "patch": JSON.stringify(json),
                 "requestedBy": requestedBy,
