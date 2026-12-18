@@ -26,7 +26,7 @@ import ModalOpNotFound from "../dialogs/modalopnotfound.js";
  * @typedef User
  * @property {string} username
  * @property {string} id
- * @property {boolean} usernameLowercase
+ * @property {string} usernameLowercase
  * @property {string[]} supporterFeatures
  * @property {boolean} isStaff
  * @property {boolean} isAdmin
