@@ -369,6 +369,7 @@ export default class Gui extends Events
 
     get shouldDrawOverlay()
     {
+        if (this.isRemoteClient) return false;
         if (!this.userSettings.get(UserSettings.PREF_OVERLAYS_SHOW)) return false;
 
         return true;
@@ -2257,7 +2258,7 @@ export default class Gui extends Events
         idx = idx || 0;
         if (!this.#gizmos[idx]) this.#gizmos[idx] = new Gizmo(this.corePatch().cgl);
 
-        if (!this.userSettings.get(UserSettings.PREF_OVERLAYS_SHOW))
+        if (!this.shouldDrawOverlay)
         {
             this.#gizmos[idx].set(null);
             return;
