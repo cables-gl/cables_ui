@@ -29,17 +29,13 @@ export default class TransformsIcon
         this.#eleCenter.dataset.info = "overlay_icon";
         this.#container.appendChild(this.#eleCenter);
 
-        this.#eleCenter.addEventListener("click", (e) =>
-        {
-            // the second click of a doubleclick would select the next overlapping icon
-            if (e.detail < 2) gui.transformOverlay.click(this._screenPos);
-        });
+        this.#eleCenter.addEventListener("click", () => { gui.transformOverlay.select(this._id); });
         this.#eleCenter.addEventListener("dblclick", () => { this.#cycleGizmo(); });
         this.#eleCenter.addEventListener("contextmenu", (e) =>
         {
             e.preventDefault();
             e.stopPropagation();
-            this.#cycleGizmo();
+            gui.transformOverlay.showOverlappingMenu(this._screenPos, this.#eleCenter);
         });
         this.#eleCenter.addEventListener("pointerenter", () => { this.#setHover(true); });
         this.#eleCenter.addEventListener("pointerleave", () => { this.#setHover(false); });
@@ -48,6 +44,16 @@ export default class TransformsIcon
     get id()
     {
         return this._id;
+    }
+
+    get opName()
+    {
+        return this.#opName;
+    }
+
+    get text()
+    {
+        return this.#text;
     }
 
     get screenPos()
