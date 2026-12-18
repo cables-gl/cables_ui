@@ -3,6 +3,7 @@ import { ele } from "cables-shared-client";
 /**
  * @typedef ContextMenuItem
  * @property {String} title
+ * @property {String} [info]
  * @property {String} [iconClass]
  * @property {String} [iconText]
  * @property {Boolean} [inactive]
@@ -109,6 +110,13 @@ export default class ContextMenu
                     item.appendChild(icon);
                 }
                 item.appendChild(document.createTextNode(obj.items[i].title));
+                if (obj.items[i].info)
+                {
+                    const info = document.createElement("span");
+                    info.classList.add("cm_info");
+                    info.textContent = " " + obj.items[i].info;
+                    item.appendChild(info);
+                }
 
                 this._element.appendChild(item);
                 this._visible = true;

@@ -1,9 +1,11 @@
 import { gui } from "../../gui.js";
+import { contextMenu } from "../contextmenu.js";
 import TransformsIcon from "./transformsicon.js";
 
 export default class TransformsOverlay
 {
     static KEY_CONTEXT_MODE = "gizmo";
+    static ICON_SIZE = 22;
 
     /** @type {string} */
     #hoverId = null;
@@ -59,36 +61,26 @@ export default class TransformsOverlay
         const op = gui.corePatch().getOpById(id);
         if (!op) return;
 
-        this._lastClicked = id;
         gui.patchView.setCurrentSubPatch(op.uiAttribs.subPatch || 0);
         gui.patchView.centerSelectOp(id);
         gui.opParams.show(id);
         gui.patchView.focus();
     }
 
-    click(screenPos)
+    /**
+     * @param {vec2} screenPos
+     * @param {HTMLElement} el
+     */
+    showOverlappingMenu(screenPos, el)
     {
-        let found = [];
-        let foundIds = [];
-
+        const items = [];
         for (const i in this._transforms)
-            if (
-
-                Math.abs(this._transforms[i].screenPos[0] - screenPos[0]) < 10 &&
-                Math.abs(this._transforms[i].screenPos[1] - screenPos[1]) < 10)
-            {
-                found.push(i);
-                foundIds.push(this._transforms[i].id);
-            }
-
-        if (found.length == 0) return;
-
-        let i = 0;
-        if (foundIds.indexOf(this._lastClicked) > -1) i = foundIds.indexOf(this._lastClicked) + 1;
-        if (i == -1)i = 0;
-        if (i > found.length - 1)i = 0;
-
-        this.select(this._transforms[found[i]].id);
+        {
+            const t = this._transforms[i];
+            if (Math.abs(t.screenPos[0] - screenPos[0]) < TransformsOverlay.ICON_SIZE && Math.abs(t.screenPos[1] - screenPos[1]) < TransformsOverlay.ICON_SIZE)
+                items.push({ "title": t.opName, "info": t.text, "func": () => { this.select(t.id); } });
+        }
+        contextMenu.show({ "items": items }, el);
     }
 
     /**
@@ -108,7 +100,8 @@ export default class TransformsOverlay
 
         const op = gui.corePatch().getOpById(id);
         const comment = (op?.uiAttribs.comment || "").trim().split("\n")[0];
-        this._transforms[id].setText(op?.shortName || "", comment ? "// " + comment : options.text || "");
+        const text = comment ? "// " + comment : options.text || "";
+        this._transforms[id].setText(op?.shortName || "", [op?.uiAttribs.extendTitle, text].filter(Boolean).join(" "));
         this._transforms[id].setIcon(options.icon);
         this._transforms[id].setGizmos(options.rotate, options.scale);
         this._transforms[id].setHighlight(!!op?.uiAttribs.selected);
