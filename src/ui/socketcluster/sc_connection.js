@@ -169,24 +169,8 @@ export default class ScConnection extends Events
         this._sendPing();
     }
 
-    reconnectRemoteViewer()
+    _reconnectViewer()
     {
-        let startSessionListener = null;
-
-        if (!this.runningMultiplayerSession)
-        {
-            startSessionListener = this.on("multiplayerEnabled", () => { this._reconnectViewer(startSessionListener); });
-            this.startMultiplayerSession();
-        }
-        else
-        {
-            this._reconnectViewer(startSessionListener);
-        }
-    }
-
-    _reconnectViewer(startSessionListener)
-    {
-        if (startSessionListener) this._state.off(startSessionListener);
         gui.setRestriction(Gui.RESTRICT_MODE_FULL);
         this.client.inMultiplayerSession = true;
         this._state.emitEvent("enableMultiplayer", { "username": this.client.username, "clientId": this.clientId, "started": true });
@@ -702,19 +686,10 @@ export default class ScConnection extends Events
         {
             if (msg.clientId === this._socket.clientId) return;
 
-            let startSessionListener = null;
-            const resyncPatch = () =>
+            if (this.inMultiplayerSession && this._pacoEnabled && this.client)
             {
-                if (startSessionListener) this.off(startSessionListener);
-                if (this._pacoEnabled && this.client)
-                {
-                    this._log.info("RESYNC sending paco patch....");
-                    this._startPacoSend(msg.clientId, true);
-                }
-            };
-            if (this.inMultiplayerSession)
-            {
-                resyncPatch();
+                this._log.info("RESYNC sending paco patch....");
+                this._startPacoSend(msg.clientId, true);
             }
         }
     }

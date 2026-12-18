@@ -65,9 +65,13 @@ PatchConnectionReceiver.prototype._receive = function (ev)
     else if (data.event === PacoConnector.PACO_LOAD)
     {
         this._log.verbose("PACO load patch.....");
-        this._patch.clear();
+
+        // loading dependencies is async, a newer load arriving meanwhile must win or ops get added twice
+        const loadId = this._loadId = (this._loadId || 0) + 1;
         gui.serverOps.loadProjectDependencies(JSON.parse(data.vars.patch), () =>
         {
+            if (loadId !== this._loadId) return;
+            this._patch.clear();
             this._patch.deSerialize(data.vars.patch);
         });
     }
