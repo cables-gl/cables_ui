@@ -472,10 +472,6 @@ export default class Gui extends Events
     showSaveWarning()
     {
         if (this.showGuestWarning()) return true;
-        if (!this.canSaveInMultiplayer())
-        {
-            return true;
-        }
         if (this.showBackupSaveWarning()) return true;
         return false;
     }
@@ -507,11 +503,6 @@ export default class Gui extends Events
                 "title": "Saving Backup",
                 "html": html
             });
-        return true;
-    }
-
-    canSaveInMultiplayer()
-    {
         return true;
     }
 

@@ -36,6 +36,8 @@ import GlPortCursor from "./glportcursor.js";
 import { KeyNav } from "./keynav.js";
 import PatchRenderer from "../components/patchrenderer.js";
 
+/** @typedef {import("../socketcluster/sc_client.js").ScClientPayload} ScClientPayload */
+
 let idleSoon = null;
 let lastUpdate = 0;
 
@@ -417,7 +419,7 @@ export default class GlPatch extends PatchRenderer
         {
             this.snap.update();
             // update remote cursor positions
-            gui.on("netCursorPos", (msg) =>
+            gui.on("netCursorPos", (/** @type {ScClientPayload} */ msg) =>
             {
                 if (!this._glCursors[msg.clientId]) this._glCursors[msg.clientId] = new GlCursor(this, this.overLayRects, msg.clientId);
 
@@ -443,50 +445,17 @@ export default class GlPatch extends PatchRenderer
                 }
             });
 
-            // jump to client position, aka. follow mode
-            gui.on("netGotoPos", (msg) =>
-            {
-                if (msg.hasOwnProperty("scrollX") && msg.hasOwnProperty("scrollY"))
-                {
-                    if (msg.hasOwnProperty("subpatch"))
-                    {
-
-                        /*
-                         * set subpatch and revert greyout-state to what is appropriate for this
-                         * client in multiplayer session
-                         */
-                        if (msg.subpatch !== this.getCurrentSubPatch())
-                        {
-                            const mpGreyOut = gui.patchView.patchRenderer.greyOut;
-                            gui.patchView.setCurrentSubPatch(msg.subpatch, () =>
-                            {
-                                gui.patchView.patchRenderer.greyOut = mpGreyOut;
-                            });
-                        }
-                    }
-
-                    if (msg.hasOwnProperty("zoom"))
-                    {
-                        if (gui.patchView.patchRenderer.viewBox)
-                            gui.patchView.patchRenderer.viewBox.animateZoom(msg.zoom);
-                    }
-
-                    if (gui.patchView.patchRenderer.viewBox) gui.patchView.patchRenderer.viewBox.scrollTo(-msg.scrollX, msg.scrollY);
-                    else this.center(msg.scrollX, msg.scrollY);
-                }
-            });
-
             // remove client on connection lost
-            gui.on("netClientRemoved", (msg) =>
+            gui.on("netClientRemoved", (/** @type {{ clientId: String }} */ msg) =>
             {
                 if (this._glCursors[msg.clientId]) this._glCursors[msg.clientId].visible = false;
             });
 
-            gui.on("netLeaveSession", (msg) =>
+            gui.on("netLeaveSession", (/** @type {{ clients: ScClientPayload[] }} */ msg) =>
             {
                 if (msg.clients)
                 {
-                    msg.clients.forEach((/** @type {{ clientId: string | number; }} */ client) =>
+                    msg.clients.forEach((/** @type {ScClientPayload} */ client) =>
                     {
                         if (this._glCursors[client.clientId]) this._glCursors[client.clientId].visible = false;
                     });

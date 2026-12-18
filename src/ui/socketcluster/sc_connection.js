@@ -11,37 +11,39 @@ import ScUi from "./sc_ui.js";
 import { notify } from "../elements/notification.js";
 import subPatchOpUtil from "../subpatchop_util.js";
 
+/** @typedef {import("./sc_client.js").default} ScClient */
+/** @typedef {import("./sc_client.js").ScClientPayload} ScClientPayload */
+
 export default class ScConnection extends Events
 {
+
+    PING_INTERVAL = 5000;
+    PINGS_TO_TIMEOUT = 5;
+    OWN_PINGS_TO_TIMEOUT = 5;
+
+    _log = new Logger("scconnection");
+    _verboseLog = false;
+
+    _socket = null;
+    _connected = false;
+
+    _paco = null;
+    _pacoEnabled = false;
+
+    _pacoSynced = false;
+    _pacoChannel = null;
+    _pacoLoopReady = false;
+
     constructor(cfg)
     {
         super();
-
-        this.PING_INTERVAL = 5000;
-        this.PINGS_TO_TIMEOUT = 5;
-        this.OWN_PINGS_TO_TIMEOUT = 5;
-
-        this._log = new Logger("scconnection");
-        this._verboseLog = false;
 
         this._scConfig = cfg;
         this._active = cfg.hasOwnProperty("enabled") ? cfg.enabled : false;
         this._lastPingReceived = this.getTimestamp();
 
-        this._socket = null;
-        this._connected = false;
-        this._connectedSince = null;
-        this._inSessionSince = null;
-
-        this._paco = null;
-        this._pacoEnabled = false;
-
         /** @type {PatchConnectionSender} */
         this._patchConnection = new PatchConnectionSender(gui.corePatch());
-        this._pacoSynced = false;
-        this._pacoChannel = null;
-        this._pacoLoopReady = false;
-
         this.patchChannelName = this._scConfig.patchChannel;
         this.userChannelName = this._scConfig.userChannel;
         this.userPatchChannelName = this._scConfig.userPatchChannel;
@@ -77,20 +79,16 @@ export default class ScConnection extends Events
 
     get netMouseCursorDelay() { return 100; }
 
-    get netTimelineScrollDelay() { return 100; }
-
     get chat() { return this._chat; }
 
     get state() { return this._state; }
 
-    get connected() { return this._connected; }
-
+    /** @returns {ScClient} the own client */
     get client() { return this.state.clients[this.clientId]; }
 
     get clientId() { return this._socket.clientId; }
 
-    get followers() { return this.state.followers; }
-
+    /** @returns {Object.<String, ScClient>} connected clients mapped by clientId */
     get clients() { return this.state.clients; }
 
     get synced()
@@ -100,24 +98,6 @@ export default class ScConnection extends Events
     }
 
     get inMultiplayerSession() { return this._pacoEnabled; }
-
-    get hasOtherMultiplayerCapableClients()
-    {
-        if (!this.state) return false;
-        let clientsInSession = false;
-        const clients = Object.values(this.clients);
-        for (let i = 0; i < clients.length; i++)
-        {
-            const client = clients[i];
-            if (client.clientId === this.clientId) continue;
-            if (client.multiplayerCapable)
-            {
-                clientsInSession = true;
-                break;
-            }
-        }
-        return clientsInSession;
-    }
 
     get runningMultiplayerSession()
     {
@@ -160,36 +140,9 @@ export default class ScConnection extends Events
         return this._connected;
     }
 
-    getPilot()
-    {
-        return this.state.getPilot();
-    }
-
-    hasPilot()
-    {
-        return this.state.hasPilot();
-    }
-
-    canSaveInMultiplayer()
-    {
-        if (this._pacoEnabled)
-        {
-            return this.connected && this.client && this.client.isPilot;
-        }
-        else
-        {
-            return true;
-        }
-    }
-
     showChat()
     {
         this._chat.show();
-    }
-
-    setPacoPaused(paused)
-    {
-        if (this._paco) this._paco.paused = paused;
     }
 
     startMultiplayerSession()
@@ -202,11 +155,6 @@ export default class ScConnection extends Events
         {
             if (this.multiplayerCapable)
             {
-                if (!this.client.isRemoteClient)
-                {
-                    this.client.isPilot = true;
-                }
-                this._inSessionSince = this.getTimestamp();
                 this.client.inMultiplayerSession = true;
                 this._sendPing(true);
                 this._state.emitEvent("enableMultiplayer", { "username": this.client.username, "clientId": this.clientId, "started": true });
@@ -216,10 +164,7 @@ export default class ScConnection extends Events
 
     joinMultiplayerSession()
     {
-        this.client.isPilot = false;
-        this.client.following = null;
         this.client.inMultiplayerSession = true;
-        this._inSessionSince = this.getTimestamp();
         this._state.emitEvent("enableMultiplayer", { "username": this.client.username, "clientId": this.clientId, "started": false });
         this._sendPing();
     }
@@ -243,15 +188,15 @@ export default class ScConnection extends Events
     {
         if (startSessionListener) this._state.off(startSessionListener);
         gui.setRestriction(Gui.RESTRICT_MODE_FULL);
-        this.client.isPilot = true;
-        this.client.following = null;
         this.client.inMultiplayerSession = true;
-        this._inSessionSince = this.getTimestamp();
         this._state.emitEvent("enableMultiplayer", { "username": this.client.username, "clientId": this.clientId, "started": true });
         this._sendPing(true);
         this._startPacoSend(this.clientId, true);
     }
 
+    /**
+     * @param {Function} doneCallback
+     */
     startRemoteViewer(doneCallback)
     {
         const listener = () => { this._state.off(listenerId); doneCallback(); };
@@ -276,22 +221,11 @@ export default class ScConnection extends Events
 
     leaveMultiplayerSession()
     {
-        this.client.isPilot = false;
         this._pacoChannel = this._socket.unsubscribe(this.userPatchChannelName + "/paco");
         this._pacoEnabled = false;
         this.client.inMultiplayerSession = false;
-        this.client.following = null;
-        this._inSessionSince = null;
         this.emitEvent("netLeaveSession");
         this._sendPing();
-    }
-
-    sendCurrentVersion()
-    {
-        if (this.client.isPilot)
-        {
-            this._startPacoSend(this.clientId, true);
-        }
     }
 
     _startPacoSend(requestedBy, forceResync = false)
@@ -318,32 +252,6 @@ export default class ScConnection extends Events
             }
             this.state.emitEvent("patchSynchronized");
         }
-    }
-
-    requestPilotPatch()
-    {
-        if (this.inMultiplayerSession && !this.client.isPilot)
-        {
-            this.sendPaco({ "requestedBy": this.client.clientId }, "resync", true);
-        }
-    }
-
-    track(eventCategory, eventAction, eventLabel, meta = {})
-    {
-        if (!this._scConfig.enableTracking) return;
-
-        const payload = {
-            "eventCategory": eventCategory,
-            "eventAction": eventAction,
-            "eventLabel": eventLabel,
-            "meta": meta
-        };
-        this.sendControl("track", payload);
-    }
-
-    sendNotification(title, text)
-    {
-        this._send(this.patchChannelName, "info", { "name": "notify", "title": title, "text": text });
     }
 
     sendControl(name, payload)
@@ -427,7 +335,7 @@ export default class ScConnection extends Events
 
                 if (!payload.started)
                 {
-                    this.requestPilotPatch();
+                    this.sendPaco({ "requestedBy": this.client.clientId }, "resync", true);
                 }
                 this.emitEvent("multiplayerEnabled");
             });
@@ -458,7 +366,6 @@ export default class ScConnection extends Events
                 this.emitEvent("netActivityIn");
                 // this._log.verbose("sc connected!");
                 this._connected = true;
-                this._connectedSince = this.getTimestamp();
 
                 this.emitEvent("connectionChanged");
 
@@ -630,7 +537,7 @@ export default class ScConnection extends Events
             })();
         }
 
-        window.addEventListener("beforeunload", (e) =>
+        window.addEventListener("beforeunload", (_e) =>
         {
             if (!this.client) return;
 
@@ -643,10 +550,6 @@ export default class ScConnection extends Events
             {
                 this._sendPing();
             }
-            // if (this._socket && this._socket.destroy)
-            // {
-            //     this._socket.destroy();
-            // }
         });
 
         doneCallback(true);
@@ -662,20 +565,21 @@ export default class ScConnection extends Events
         }, this.PING_INTERVAL);
     }
 
+    /**
+     * @param {Boolean} [startedSession] true when this ping starts a new multiplayer session
+     */
     _sendPing(startedSession = false)
     {
         const x = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.mousePatchX : null;
         const y = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.mousePatchY : null;
         const subPatch = gui.patchView.getCurrentSubPatch();
-        const zoom = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.zoom : null;
         const scrollX = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.scrollX : null;
         const scrollY = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.scrollY : null;
 
+        /** @type {ScClientPayload} */
         const payload = {
             "username": gui.user.usernameLowercase,
             "userid": gui.user.id,
-            "connectedSince": this._connectedSince,
-            "inSessionSince": this._inSessionSince,
             "isRemoteClient": gui.isRemoteClient,
             "inMultiplayerSession": this.client.inMultiplayerSession,
             "multiplayerCapable": this.multiplayerCapable,
@@ -684,8 +588,6 @@ export default class ScConnection extends Events
 
         if (this.client)
         {
-            payload.isPilot = this.client.isPilot;
-            payload.following = this.client.following;
             if (this.client.isDisconnected)
             {
                 payload.isDisconnected = true;
@@ -695,7 +597,6 @@ export default class ScConnection extends Events
                 payload.x = x;
                 payload.y = y;
                 payload.subpatch = subPatch;
-                payload.zoom = zoom;
                 payload.scrollX = scrollX;
                 payload.scrollY = scrollY;
             }
@@ -785,7 +686,7 @@ export default class ScConnection extends Events
             {
                 if (!foreignRequest || (msg.data.vars && msg.data.vars.forceResync))
                 {
-                    this._synchronizePatch(msg.data, msg.data.vars.forceResync);
+                    this._synchronizePatch(msg.data);
                 }
             }
             else
@@ -805,7 +706,7 @@ export default class ScConnection extends Events
             const resyncPatch = () =>
             {
                 if (startSessionListener) this.off(startSessionListener);
-                if (this._pacoEnabled && this.client) // && this.client.isPilot)
+                if (this._pacoEnabled && this.client)
                 {
                     this._log.info("RESYNC sending paco patch....");
                     this._startPacoSend(msg.clientId, true);
@@ -818,6 +719,9 @@ export default class ScConnection extends Events
         }
     }
 
+    /**
+     * @param {any} data
+     */
     _synchronizePatch(data)
     {
         if (!this._paco) return;

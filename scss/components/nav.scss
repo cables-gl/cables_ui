@@ -455,20 +455,6 @@
                     }
                 }
 
-                // &.pilot {
-                //     .avatar {
-                //         box-sizing: border-box;
-                //         border: 2px solid white;
-                //     }
-                // }
-
-                // &.following {
-                //     .avatar {
-                //         box-sizing: border-box;
-                //         border: 2px solid var(--color-special);
-                //     }
-                // }
-
                 .avatar
                 {
                     opacity: 0.5;
@@ -478,34 +464,6 @@
                     opacity: 1;
                 }
 
-                .piloticon,.followicon,.followingicon
-                {
-                    display: none;
-                }
-
-                // .cursorcolor
-                // {
-                //     width:5px;
-                //     height:5px;
-                //     border-radius: 100%;
-                //     position: absolute;
-                //     background-color: red;
-                //     margin-left:-3px;
-
-                // }
-
-                &.following .followingicon
-                {
-                    position: absolute;
-                    display: block !important;
-                    width:24px;
-                    height:24px;
-                    margin-top: -24px;
-                    margin-left: 6px;
-                }
-
-                &.pilot .piloticon,
-                &.follower .followicon,
                 .greyicon
                 {
                     position: absolute;
@@ -522,27 +480,6 @@
                         margin-left:2px;
                     }
                 }
-
-                &.pilot .piloticon,
-                &.follower .followicon
-                {
-                    display: block !important;
-                }
-
-                &.me {
-                    &.pilot-request {
-                        .avatar {
-                            animation: animLogoFadein 2s infinite;
-                        }
-                    }
-                }
-
-                // &.follower {
-                //     .avatar {
-                //         // box-sizing: border-box;
-                //         // border: 2px solid var(--color_port_function);
-                //     }
-                // }
             }
         }
 

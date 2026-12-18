@@ -3,8 +3,17 @@ import Tab from "../../elements/tabpanel/tab.js";
 import { getHandleBarHtml } from "../../utils/handlebars.js";
 import { gui } from "../../gui.js";
 
+/** @typedef {import("../../socketcluster/sc_client.js").default} ScClient */
+/** @typedef {import("../../socketcluster/sc_connection.js").default} ScConnection */
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 export default class Chat extends Events
 {
+
+    /**
+     * @param {TabPanel} tabs
+     * @param {ScConnection} socket
+     */
     constructor(tabs, socket)
     {
         super();
@@ -88,9 +97,12 @@ export default class Chat extends Events
 
         if (ele)
         {
+
+            /** @type {Object.<String, ScClient>} */
+            const clients = this._connection.state.clients;
             const html = getHandleBarHtml("chat_clientlist", {
                 "numClients": this._connection.state.getNumClients(),
-                "clients": this._connection.state.clients,
+                "clients": clients,
                 "connected": this._connection.isConnected()
             });
             ele.innerHTML = html;

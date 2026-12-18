@@ -1,7 +1,6 @@
 import { ele, Events } from "cables-shared-client";
 import { notify } from "../elements/notification.js";
 import { getHandleBarHtml } from "../utils/handlebars.js";
-import ModalDialog from "../dialogs/modaldialog.js";
 import Gui, { gui } from "../gui.js";
 import { platform } from "../platform.js";
 import { contextMenu } from "../elements/contextmenu.js";
@@ -9,6 +8,10 @@ import { CmdUi } from "../commands/cmd_ui.js";
 
 export default class ScUiMultiplayer extends Events
 {
+
+    /**
+     * @param {import("./sc_connection.js").default} connection
+     */
     constructor(connection)
     {
         super();
@@ -119,33 +122,10 @@ export default class ScUiMultiplayer extends Events
         }
     }
 
-    _jumpToCursor(client)
-    {
-        const guiEvent = {};
-        if (client.hasOwnProperty("x"))
-        {
-            guiEvent.x = client.x;
-        }
-        if (client.hasOwnProperty("y"))
-        {
-            guiEvent.y = client.y;
-        }
-        if (client.hasOwnProperty("subpatch"))
-        {
-            guiEvent.subpatch = client.subpatch;
-        }
-
-        if (client.hasOwnProperty("scrollX") && client.hasOwnProperty("scrollY"))
-        {
-            guiEvent.scrollX = client.scrollX;
-            guiEvent.scrollY = client.scrollY;
-        }
-        if (Object.keys(guiEvent).length > 0)
-        {
-            gui.emitEvent("netGotoPos", guiEvent);
-        }
-    }
-
+    /**
+     * @param {String} clientId id of the client to build the context menu for
+     * @returns {Array} context menu items
+     */
     _getContextMenuItems(clientId)
     {
         if (!this._connection.multiplayerCapable) return;
@@ -198,43 +178,6 @@ export default class ScUiMultiplayer extends Events
         return items;
     }
 
-    _sendForceResync(client)
-    {
-        if (!this._connection.inMultiplayerSession) return;
-        this._connection.sendUi("resyncWithPilot", { "reloadClient": client.clientId });
-    }
-
-    _modalJoinMultiplayerSession()
-    {
-        if (!gui.getSavedState() && !this._connection.onlyRemoteClientsConnected)
-        {
-            let content = "Your unsaved changes will be lost, once you enter a multiplayer session.";
-            const options = {
-                "title": "Joining Multiplayer",
-                "html": content,
-                "warning": true,
-                "choice": true
-            };
-
-            const modal = new ModalDialog(options);
-            modal.on("onSubmit", () =>
-            {
-                this._connection.joinMultiplayerSession();
-            });
-        }
-        else
-        {
-            if (this._connection.onlyRemoteClientsConnected)
-            {
-                this._connection.reconnectRemoteViewer();
-            }
-            else
-            {
-                this._connection.joinMultiplayerSession();
-            }
-        }
-    }
-
     _registerEventListeners()
     {
         if (this._connection.client.isRemoteClient) return;
@@ -262,45 +205,6 @@ export default class ScUiMultiplayer extends Events
         this._connection.state.on("enableMultiplayer", this.updateMultiplayerBar.bind(this));
         this._connection.state.on("userListChanged", this.updateMultiplayerBar.bind(this));
         this._connection.on("connectionChanged", this.updateMultiplayerBar.bind(this));
-
-        this._connection.on("onInfoMessage", (payload) =>
-        {
-            if (payload.name === "notify")
-            {
-                notify(payload.title, payload.text, payload.options);
-            }
-        });
-
-        this._connection.state.on("pilotChanged", (pilot) =>
-        {
-            if (!this._connection.inMultiplayerSession) return;
-            if (this._connection.onlyRemoteClientsConnected) return;
-
-            if (this._connection.state.getNumClients() > 1)
-            {
-                if (pilot.clientId === this._connection.clientId)
-                {
-                    // unfollow on becoming pilot
-                    this._connection.client.following = null;
-                }
-                else
-                {
-                    // follow the pilot
-                    this._connection.client.following = pilot.clientId;
-                }
-                this.updateMultiplayerBar();
-            }
-        });
-
-        this._connection.state.on("clientRemoved", (msg) =>
-        {
-            if (this._connection.client.following && this._connection.client.following === msg.clientId)
-            {
-                const multiPlayerBar = ele.byId("multiplayerbar");
-                if (multiPlayerBar) delete multiPlayerBar.dataset.multiplayerFollow;
-                this._connection.client.following = null;
-            }
-        });
 
         this._connection.on("reloadOp", (msg) =>
         {

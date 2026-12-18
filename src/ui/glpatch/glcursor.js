@@ -6,13 +6,15 @@ import GlRectInstancer from "../gldraw/glrectinstancer.js";
 import GlPatch from "./glpatch.js";
 import GlRect from "../gldraw/glrect.js";
 
+/** @typedef {import("../socketcluster/sc_client.js").ScClientPayload} ScClientPayload */
+
 export default class GlCursor extends Events
 {
 
     /**
      * @param {GlPatch} glPatch
      * @param {GlRectInstancer} instancer
-     * @param {number} [clientId]
+     * @param {String} [clientId] socketcluster client id
      */
     constructor(glPatch, instancer, clientId)
     {
@@ -33,7 +35,11 @@ export default class GlCursor extends Events
 
         /** @type {number|string} */
         this._subPatch = 0;
+
+        /** @type {String} */
         this._clientId = clientId;
+
+        /** @type {String|null} */
         this._userId = null;
 
         this._avatarEle = document.createElement("div");
@@ -46,7 +52,7 @@ export default class GlCursor extends Events
 
         this._cursorRect.setColor(1, 1, 1, 1);
 
-        gui.on("multiUserSubpatchChanged", (_clientId, _subPatch) =>
+        gui.on("multiUserSubpatchChanged", (/** @type {String} */ _clientId, /** @type {String} */ _subPatch) =>
         {
             this._subPatch = _subPatch;
 

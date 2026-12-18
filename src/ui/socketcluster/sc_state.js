@@ -4,46 +4,57 @@ import ScClient from "./sc_client.js";
 import paramsHelper from "../components/opparampanel/params_helper.js";
 import PacoConnector from "./sc_paconnector.js";
 
+/** @typedef {import("./sc_client.js").ScClientPayload} ScClientPayload */
+/** @typedef {import("./sc_connection.js").default} ScConnection */
+
 CABLES = CABLES || {};
 
 export default class ScState extends Events
 {
+    _log = new Logger("scstate");
+
+    /** @type {Object.<String, ScClient>} */
+    _clients = {};
+    _timeoutRefresh = null;
+
+    /**
+     * @param {ScConnection} connection
+     */
     constructor(connection)
     {
         super();
 
-        this._log = new Logger("scstate");
-
         this._connection = connection;
 
-        this._clients = {};
         this._clients[connection.clientId] = new ScClient({
             "username": gui.user.username,
             "userid": gui.user.id,
             "clientId": connection.clientId,
             "isMe": true,
             "isRemoteClient": gui.isRemoteClient,
-            "multiplayerCapable": this._connection.multiplayerCapable,
-            "isPilot": false
+            "multiplayerCapable": this._connection.multiplayerCapable
         });
-        this._followers = [];
-        this._colors = {};
-        this._pilot = null;
-        this._timeoutRefresh = null;
 
         this._registerEventListeners();
     }
 
+    /** @returns {Object.<String, ScClient>} */
     get clients() { return this._clients; }
 
-    get followers() { return this._followers; }
-
+    /**
+     * @param {String} clientId
+     * @returns {String|undefined}
+     */
     getUserId(clientId)
     {
         if (this._clients[clientId])
             return this._clients[clientId].userid;
     }
 
+    /**
+     * @param {String} subPatch subpatch id
+     * @returns {(String)[]} userids of clients (excluding own) in the given subpatch
+     */
     getUserInSubpatch(subPatch)
     {
         const userIds = [];
@@ -56,6 +67,9 @@ export default class ScState extends Events
         return userIds;
     }
 
+    /**
+     * @param {ScClientPayload} payload
+     */
     _onPingAnswer(payload)
     {
         let userListChanged = false;
@@ -95,58 +109,7 @@ export default class ScState extends Events
             this._clients[payload.clientId] = client;
         }
 
-        if (this._connection.inMultiplayerSession)
-        {
-            let newPilot = null;
-            if (payload.isPilot && !payload.isRemoteClient)
-            {
-                const keys = Object.keys(this._clients);
-                for (let i = 0; i < keys.length; i++)
-                {
-                    const client = this._clients[keys[i]];
-                    if (client.clientId !== payload.clientId)
-                    {
-                        client.isPilot = false;
-                    }
-                    else
-                    {
-                        if (client.clientId === this._connection.clientId && gui.isRemoteClient) continue;
-                        client.isPilot = true;
-                        newPilot = client;
-                    }
-                }
-                if (newPilot && (!this._pilot || newPilot.clientId !== this._pilot.clientId))
-                {
-                    if (!newPilot.isRemoteClient)
-                    {
-                        userListChanged = true;
-                        this._pilot = newPilot;
-                        this.emitEvent("pilotChanged", newPilot);
-                    }
-                }
-            }
-            else if (this._pilot)
-            {
-                if (this._pilot.clientId === payload.clientId && !payload.isPilot)
-                {
-                    // pilot left the multiplayer session but is still in socketcluster
-                    this._pilot = null;
-                    this.emitEvent("pilotRemoved");
-                }
-            }
-
-            if (payload.following && (payload.following === this._connection.clientId) && !this._followers.includes(payload.clientId))
-            {
-                this._followers.push(payload.clientId);
-                userListChanged = true;
-            }
-            else if (!payload.following && this._followers.includes(payload.clientId))
-            {
-                this._followers = this._followers.filter((followerId) => { return followerId !== payload.clientId; });
-                userListChanged = true;
-            }
-        }
-        else if (payload.startedSession)
+        if (payload.startedSession)
         {
             userListChanged = true;
         }
@@ -158,6 +121,7 @@ export default class ScState extends Events
         }
     }
 
+    /** @returns {Number} */
     getNumClients()
     {
         return Object.keys(this._clients).length;
@@ -165,11 +129,7 @@ export default class ScState extends Events
 
     _cleanUpUserList()
     {
-        // wait for patch to be in a synced state to update userlist
-        if (!this._connection.synced)
-        {
-            return false;
-        }
+        if (!this._connection.synced) return false;
 
         const timeOutSeconds = this._connection.PING_INTERVAL * this._connection.PINGS_TO_TIMEOUT;
 
@@ -186,68 +146,17 @@ export default class ScState extends Events
                     this.emitEvent("clientRemoved", this._clients[client.clientId]);
                     delete this._clients[client.clientId];
                 }
-                if (this._pilot && this._pilot.clientId === client.clientId)
-                {
-                    this._pilot = null;
-                    this.emitEvent("pilotRemoved");
-                }
-                if (this.followers.includes(client.clientId)) this._followers = this._followers.filter((followerId) => { return followerId != client.clientId; });
                 cleanupChange = true;
             }
         });
 
-        if (this.getNumClients() < 2 && this._clients[this._connection.clientId] && !this._clients[this._connection.clientId].isPilot)
-        {
-            if (this._connection.inMultiplayerSession && !gui.isRemoteClient)
-            {
-                this._clients[this._connection.clientId].isPilot = true;
-                cleanupChange = true;
-            }
-        }
-
-        if (!this.hasPilot() && this._connection.inMultiplayerSession)
-        {
-            let pilot = null;
-            let earliestConnection = this._connection.getTimestamp();
-            Object.keys(this._clients).forEach((key) =>
-            {
-                const client = this._clients[key];
-                if (client && client.isPilot) pilot = client;
-            });
-
-            if (!pilot)
-            {
-                // connection has no pilot, try to find the longest connected client that is also in a multiplayer session
-                Object.keys(this._clients).forEach((key) =>
-                {
-                    const client = this._clients[key];
-                    if (!client.isRemoteClient && client.inMultiplayerSession && client.inSessionSince && client.inSessionSince < earliestConnection)
-                    {
-                        pilot = client;
-                        earliestConnection = client.inSessionSince;
-                    }
-                });
-            }
-
-        }
-
         return cleanupChange;
-    }
-
-    getPilot()
-    {
-        return this._pilot;
-    }
-
-    hasPilot()
-    {
-        return !!this._pilot;
     }
 
     _registerEventListeners()
     {
         this._connection.on("onPingAnswer", this._onPingAnswer.bind(this));
-        this._connection.on("netCursorPos", (msg) =>
+        this._connection.on("netCursorPos", (/** @type {ScClientPayload} */ msg) =>
         {
             if (this._connection.client.isRemoteClient) return;
             if (this._clients[msg.clientId])
@@ -261,19 +170,17 @@ export default class ScState extends Events
                 this._clients[msg.clientId].x = msg.x;
                 this._clients[msg.clientId].y = msg.y;
                 this._clients[msg.clientId].subpatch = msg.subpatch;
-                // this._clients[msg.clientId].zoom = msg.zoom;
-                this._clients[msg.clientId].center = msg.center;
                 this._clients[msg.clientId].scrollX = msg.scrollX;
                 this._clients[msg.clientId].scrollY = msg.scrollY;
             }
         });
 
-        this.on("clientDisconnected", (client, wasInMultiplayerSession = false) =>
+        this.on("clientDisconnected", (/** @type {ScClientPayload} */ client, /** @type {Boolean} */ wasInMultiplayerSession = false) =>
         {
             gui.emitEvent("netClientRemoved", { "clientId": client.clientId });
         });
 
-        this.on("clientLeft", (client) =>
+        this.on("clientLeft", (/** @type {ScClientPayload} */ client) =>
         {
             gui.emitEvent("netClientRemoved", { "clientId": client.clientId });
         });
@@ -301,7 +208,7 @@ export default class ScState extends Events
         gui.on("portValueEdited", (op, port, value) =>
         {
             if (!this._connection.inMultiplayerSession) return;
-            if (this._connection.client) // && this._connection.client.isPilot)
+            if (this._connection.client)
             {
                 if (op && port)
                 {
@@ -325,39 +232,10 @@ export default class ScState extends Events
             paramsHelper.setPortAnimated(op, index, targetState, defaultValue);
         });
 
-        // gui.corePatch().on("pacoPortAnimUpdated", (port) =>
-        // {
-        //     if (!port.anim) return;
-        //     if (!this._connection.inMultiplayerSession) return;
-        //     gui.metaKeyframes.showAnim(port.parent.id, port.name);
-        // });
-
-        gui.on("portValueSetAnimated", (op, portIndex, targetState, defaultValue) =>
-        {
-            if (!this._connection.inMultiplayerSession) return;
-            if (this._connection.client && this._connection.client.isPilot)
-            {
-                if (op)
-                {
-                    const payload = {};
-                    payload.data = {
-                        "event": PacoConnector.PACO_PORT_SETANIMATED,
-                        "vars": {
-                            "opId": op.id,
-                            "portIndex": portIndex,
-                            "targetState": targetState,
-                            "defaultValue": defaultValue
-                        }
-                    };
-                    this._connection.sendPaco(payload);
-                }
-            }
-        });
-
         gui.corePatch().on("opReloaded", (opName) =>
         {
             if (!this._connection.inMultiplayerSession) return;
-            if (this._connection.client && this._connection.client.isPilot)
+            if (this._connection.client)
             {
                 this._connection.sendControl("reloadOp", { "opName": opName });
             }
@@ -366,23 +244,13 @@ export default class ScState extends Events
         this._connection.on("netCursorPos", (msg) =>
         {
             if (!this._connection.multiplayerCapable) return false;
-            delete msg.zoom;
             gui.emitEvent("netCursorPos", msg);
-        });
-
-        this._connection.on("resyncWithPilot", (msg) =>
-        {
-            if (!this._connection.inMultiplayerSession) return;
-            if (!this._connection.client.isRemoteClient) return;
-            if (this._connection.clientId !== msg.reloadClient) return;
-            this._connection.requestPilotPatch();
         });
 
         this._connection.on("onPortValueChanged", (vars) =>
         {
             if (!this._connection.inMultiplayerSession) return;
             if (this._connection.client.isRemoteClient) return;
-            if (this._connection.client.isPilot) return;
 
             const selectedOp = gui.patchView.getSelectedOps().find((op) => { return op.id === vars.op; });
             if (selectedOp)
@@ -400,6 +268,10 @@ export default class ScState extends Events
         });
     }
 
+    /**
+     * @param {Number} x cursor x position in patch coordinates
+     * @param {Number} y cursor y position in patch coordinates
+     */
     _sendCursorPos(x, y)
     {
         if (!this._connection.isConnected()) return;
@@ -411,13 +283,12 @@ export default class ScState extends Events
         if (this._mouseTimeout) return;
 
         const subPatch = gui.patchView.getCurrentSubPatch();
-        const zoom = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.zoom : null;
         const scrollX = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.scrollX : null;
         const scrollY = gui.patchView.patchRenderer.viewBox ? gui.patchView.patchRenderer.viewBox.scrollY : null;
 
         this._mouseTimeout = setTimeout(() =>
         {
-            const payload = { "x": this._lastMouseX, "y": this._lastMouseY, "subpatch": subPatch, "zoom": zoom, "scrollX": scrollX, "scrollY": scrollY };
+            const payload = { "x": this._lastMouseX, "y": this._lastMouseY, "subpatch": subPatch, "scrollX": scrollX, "scrollY": scrollY };
             this._connection.sendUi("netCursorPos", payload);
             this._mouseTimeout = null;
         }, this._connection.netMouseCursorDelay);
