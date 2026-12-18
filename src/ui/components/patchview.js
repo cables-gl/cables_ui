@@ -1029,13 +1029,14 @@ export default class PatchView extends Events
 
     getOpBounds(ops, options = {})
     {
+
         if (options.minWidth == undefined) options.minWidth = 100;
 
         const bb = new BoundingBox();
 
         for (let j = 0; j < ops.length; j++)
         {
-            if (ops[j].uiAttribs && ops[j].uiAttribs.translate)
+            if (this._patchRenderer && ops[j].uiAttribs && ops[j].uiAttribs.translate)
             {
                 bb.applyPos(ops[j].uiAttribs.translate.x, ops[j].uiAttribs.translate.y, 0);
 
