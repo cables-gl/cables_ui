@@ -2559,10 +2559,14 @@ export default class Gui extends Events
         if (gui)gui.unload = true;
         this.#corePatch.pause();
 
-        ele.byId("gluiPreviewLayer").style.opacity =
-            ele.byId("maincomponents").style.opacity =
-            ele.byId("mainContainer").style.opacity =
-            ele.byId("cablescanvas").style.opacity = "0.0000000001";
+        const eles = ["gluiPreviewLayer", "maincomponents", "mainContainer", "cablescanvas"].map((id) => { return ele.byId(id); });
+        eles.push(...document.querySelectorAll("canvas"));
+        eles.forEach((el) =>
+        {
+            if (!el) return;
+            el.style.transition = "none";
+            el.style.opacity = "0.0000000001";
+        });
         document.body.style["pointer-events"] = "none";
     }
 

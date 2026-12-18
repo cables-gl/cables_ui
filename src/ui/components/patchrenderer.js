@@ -47,4 +47,13 @@ export default class PatchRenderer extends Events
 
     /** @returns {import("../glpatch/keynav.js").KeyNav} */
     getKeyNav() { return null; }
+
+    /**
+     * @param {import("../core_extend_op.js").UiOp} _op
+     * @returns {import("../glpatch/glop.js").default}
+     */
+    getGlOp(_op) { return null; }
+
+    /** @param {Object<string, import("../glpatch/glop.js").default>|import("../glpatch/glop.js").default[]} _glOps */
+    updateOpsAreaMembership(_glOps) {}
 }

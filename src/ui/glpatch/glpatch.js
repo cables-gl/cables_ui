@@ -596,7 +596,7 @@ export default class GlPatch extends PatchRenderer
     }
 
     /**
-     * @param {Object<string, GlOp>} glOps
+     * @param {Object<string, GlOp>|GlOp[]} glOps
      */
     updateOpsAreaMembership(glOps)
     {
