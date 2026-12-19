@@ -10,6 +10,9 @@ import TabManageOp from "./tabs/tab_manage_op.js";
 import TabOpVersionDiff from "./tabs/tab_opversiondiff.js";
 import { UserSettings, userSettings } from "./usersettings.js";
 
+/** @typedef {import("../elements/tabpanel/editor_session.js").EditorSessionOptions} EditorSessionOptions */
+/** @typedef {import("../elements/tabpanel/tab.js").default} Tab */
+
 /**
  * @typedef EditorOptions
  * @property {string} [title]
@@ -24,7 +27,7 @@ import { UserSettings, userSettings } from "./usersettings.js";
  * @property {boolean} [hideFormatButton]
  * @property {boolean} [loading]
  * @property {boolean} [allowEdit]
- * @property {import("../elements/tabpanel/editor_session.js").EditorSessionOptions} [editorObj]
+ * @property {EditorSessionOptions} [editorObj]
  * @property {function} [onClose]
  * @property {function} [onSave]
  * @property {function} [onFinished]
@@ -80,7 +83,7 @@ export function codeWatcher(port)
 }
 
 /**
- * @param {import("../elements/tabpanel/tab.js").default} tab
+ * @param {Tab} tab
  * @param {EditorBase} editor
  */
 export function createOpDocButton(tab, editor)

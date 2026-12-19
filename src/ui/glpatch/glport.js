@@ -11,6 +11,8 @@ import GlOp from "./glop.js";
 import GlRectInstancer from "../gldraw/glrectinstancer.js";
 import { UiOp } from "../core_extend_op.js";
 
+/** @typedef {import("cables/src/core/core_port.js").PortUiAttribs} PortUiAttribs */
+
 /** Renders a port of a {@link GlOp} on the {@link GlPatch}. */
 export default class GlPort
 {
@@ -125,7 +127,7 @@ export default class GlPort
     }
 
     /**
-     * @param {import("cables/src/core/core_port.js").PortUiAttribs} attribs
+     * @param {PortUiAttribs} attribs
      */
     #onUiAttrChange(attribs)
     {

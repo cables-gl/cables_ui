@@ -7,6 +7,8 @@ import { platform } from "../../platform.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
 import { getHandleBarHtml } from "../../utils/handlebars.js";
 
+/** @typedef {import("cables-shared-client").OpDirInfo} OpDirInfo */
+
 /**
  * tab panel analyze patch shows information and statistics about the current patch
  */
@@ -15,7 +17,7 @@ export default class AnalyzePatchTab extends Events
 
     #log = new Logger("AnalyzePatchTab");
 
-    /** @type import("cables-shared-client").OpDirInfo[] */
+    /** @type OpDirInfo[] */
     #opdirs;
 
     /**

@@ -10,6 +10,8 @@ import { GlSplineDrawer } from "../gldraw/glsplinedrawer.js";
 import GlRect from "../gldraw/glrect.js";
 import GlLink from "./gllink.js";
 
+/** @typedef {import("./glop.js").default} GlOp */
+
 /** Renders the cable of a link. */
 export default class GlCable
 {
@@ -329,7 +331,7 @@ export default class GlCable
     }
 
     /**
-     * @param {import("./glop.js").default} glop
+     * @param {GlOp} glop
      * @returns {number} z just behind the op
      */
     #getOpZ(glop)

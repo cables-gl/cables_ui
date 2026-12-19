@@ -1,5 +1,8 @@
 import { Events, Logger, ele } from "cables-shared-client";
 
+/** @typedef {import("../editor.js").EditorOptions} EditorOptions */
+/** @typedef {import("../../api/opsserver.js").LinterDiag} LinterDiag */
+
 /**
  * editor base class...
  */
@@ -9,7 +12,7 @@ export default class EditorBase extends Events
     tab = null;
 
     /**
-     * @param {import("../editor.js").EditorOptions} options
+     * @param {EditorOptions} options
      */
     constructor(options)
     {
@@ -27,7 +30,7 @@ export default class EditorBase extends Events
     }
 
     /**
-     * @param {import("../../api/opsserver.js").LinterDiag[]} arr
+     * @param {LinterDiag[]} arr
      * @param {boolean} [jumpToError]
      */
     setDiags(arr = [], jumpToError = true)

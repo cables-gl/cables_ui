@@ -6,6 +6,10 @@ import { sendTestResults } from "../../tests/optests.js";
 import { TEST_SOURCES } from "../../tests/testsources.js";
 import { gui } from "../../gui.js";
 
+/** @typedef {import("../../tests/testsources.js").TestSource} TestSource */
+/** @typedef {import("../../tests/testsources.js").TestEntry} TestEntry */
+/** @typedef {import("../../tests/testrunner.js").TestCaseResult} TestCaseResult */
+
 const STATE_LABELS = { "pass": "pass", "fail": "fail", "knownbug": "known bug", "pending": "pending", "running": "running" };
 
 /**
@@ -17,7 +21,7 @@ export default class TestsTab
     #filter = "";
     #sourceName = "";
 
-    /** @type {import("../../tests/testsources.js").TestSource} */
+    /** @type {TestSource} */
     #source = null;
     #tab = null;
     #listEle = null;
@@ -166,7 +170,7 @@ export default class TestsTab
     }
 
     /**
-     * @param {import("../../tests/testsources.js").TestEntry} example
+     * @param {TestEntry} example
      */
     #matchesFilter(example)
     {
@@ -217,7 +221,7 @@ export default class TestsTab
     }
 
     /**
-     * @param {import("../../tests/testsources.js").TestEntry[]} examples
+     * @param {TestEntry[]} examples
      */
     async run(examples)
     {
@@ -259,7 +263,7 @@ export default class TestsTab
     }
 
     /**
-     * @param {import("../../tests/testsources.js").TestEntry[]} examples
+     * @param {TestEntry[]} examples
      * @returns {string}
      */
     #getDiscordReport(examples)
@@ -308,7 +312,7 @@ export default class TestsTab
     }
 
     /**
-     * @param {import("../../tests/testsources.js").TestEntry} example
+     * @param {TestEntry} example
      */
     #addRow(example)
     {
@@ -333,7 +337,7 @@ export default class TestsTab
      * @param {string} id
      * @param {string} state
      * @param {string} [errorText]
-     * @param {import("../../tests/testrunner.js").TestCaseResult[]} [testCases]
+     * @param {TestCaseResult[]} [testCases]
      */
     #setResult(id, state, errorText, testCases)
     {
@@ -344,10 +348,10 @@ export default class TestsTab
     }
 
     /**
-     * @param {import("../../tests/testsources.js").TestEntry} example
+     * @param {TestEntry} example
      * @param {string} state
      * @param {string} errorText
-     * @param {import("../../tests/testrunner.js").TestCaseResult[]} testCases
+     * @param {TestCaseResult[]} testCases
      */
     #renderRows(example, state, errorText, testCases)
     {
@@ -450,7 +454,7 @@ export default class TestsTab
 }
 
 /**
- * @param {import("../../tests/testrunner.js").TestCaseResult[]} [testCases]
+ * @param {TestCaseResult[]} [testCases]
  */
 function countKnownBugs(testCases)
 {

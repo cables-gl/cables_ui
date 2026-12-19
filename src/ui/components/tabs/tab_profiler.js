@@ -6,6 +6,8 @@ import { gui } from "../../gui.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
 import { editorSession } from "../../elements/tabpanel/editor_session.js";
 
+/** @typedef {import("cables/src/core/core_op_profiler.js").ProfilerItem} ProfilerItem */
+
 /** CPU profiler for the running patch, shows which ops are most expensive. */
 export default class Profiler
 {
@@ -42,7 +44,7 @@ export default class Profiler
     }
 
     /**
-     * @param {import("cables/src/core/core_op_profiler.js").ProfilerItem[]} opids
+     * @param {ProfilerItem[]} opids
      * @param {number} maxTime
      */
     updateHeatmap(opids, maxTime)
@@ -146,7 +148,7 @@ export default class Profiler
         const cumulated = {};
         const cumulatedSubPatches = {};
 
-        /** @type {Object.<string,import("cables/src/core/core_op_profiler.js").ProfilerItem>} */
+        /** @type {Object.<string,ProfilerItem>} */
         const opids = {};
         let maxMsSecond = 0;
 

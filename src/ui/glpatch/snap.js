@@ -8,6 +8,8 @@ import GlRectInstancer from "../gldraw/glrectinstancer.js";
 import { UserSettings, userSettings } from "../components/usersettings.js";
 import GlPatch from "./glpatch.js";
 
+/** @typedef {import("../core_extend_op.js").UiOp} UiOp */
+
 /** Snaps ops, ports etc. to an invisible grid. */
 export default class Snap extends Events
 {
@@ -148,7 +150,7 @@ export default class Snap extends Events
 
     /**
      * @param {number} _x
-     * @param {import("../core_extend_op.js").UiOp} op
+     * @param {UiOp} op
      * @param {number} [dist]
      */
     snapOpX(_x, op, dist)

@@ -4,6 +4,8 @@ import { getHandleBarHtml } from "../../utils/handlebars.js";
 import { editorSession } from "../../elements/tabpanel/editor_session.js";
 import { gui } from "../../gui.js";
 
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 export default class ItemManager extends Events
 {
     static TABSESSION_NAME = "itemmanager";
@@ -11,8 +13,8 @@ export default class ItemManager extends Events
     #display;
 
     /**
-     * @param {string | import("../../elements/tabpanel/tabpanel.js").default} title
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} [tabs]
+     * @param {string | TabPanel} title
+     * @param {TabPanel} [tabs]
      */
     constructor(title, tabs)
     {

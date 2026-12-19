@@ -1,5 +1,7 @@
 import { Port } from "cables";
 
+/** @typedef {import("cables").Op} Op */
+
 class UiPort extends Port
 {
     /** @type {(...args: any[]) => any} stashed original _onTriggered while step-debugging/profiling is active */
@@ -12,7 +14,7 @@ class UiPort extends Port
     _oldSet;
 
     /**
-     * @param {import("cables").Op} op
+     * @param {Op} op
      * @param {string} name
      * @param {number} type
      */

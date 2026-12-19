@@ -3,6 +3,8 @@ import ModalDialog from "./modaldialog.js";
 import Gui, { gui } from "../gui.js";
 import { getHandleBarHtml } from "../utils/handlebars.js";
 
+/** @typedef {import("./modaldialog.js").ModalDialogOptions} ModalDialogOptions */
+
 /** @typedef {import("cables-shared-client").OpDoc} OpDoc */
 /** @typedef {import("cables-shared-client").OpCredit} OpCredit */
 
@@ -34,7 +36,7 @@ export default class ModalOpCredits
         this.#opCredit = opCredit;
         this.#canEdit = gui.serverOps.canEditOp(gui.user, this.#opDoc.name);
 
-        /** @type {import("./modaldialog.js").ModalDialogOptions} */
+        /** @type {ModalDialogOptions} */
         const modalOptions = {
             "title": "Add credits to " + this.#opDoc.name,
             "html": this.getHtml(opCredit)

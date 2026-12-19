@@ -1,5 +1,7 @@
+/** @typedef {import("../index.js").TestContext} TestContext */
+
 /**
- * @param {import("../index.js").TestContext} t
+ * @param {TestContext} t
  */
 export default function (t)
 {

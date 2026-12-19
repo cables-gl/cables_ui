@@ -16,6 +16,8 @@ import { UserSettings, userSettings } from "../usersettings.js";
 import { CmdOps } from "../../commands/cmd_op.js";
 import undo from "../../utils/undo.js";
 
+/** @typedef {import("cables/src/core/core_patch.js").OpUiAttribs} OpUiAttribs */
+
 /** Panel showing the parameters (ports) of the selected op. */
 class OpParampanel extends Events
 {
@@ -128,7 +130,7 @@ class OpParampanel extends Events
     }
 
     /**
-     * @param {import("cables/src/core/core_patch.js").OpUiAttribs} attr
+     * @param {OpUiAttribs} attr
      */
     _onUiAttrChangeOp(attr)
     {

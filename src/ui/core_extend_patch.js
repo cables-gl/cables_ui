@@ -7,6 +7,8 @@ import { gui } from "./gui.js";
 import namespace from "./namespaceutils.js";
 import { UiOp } from "./core_extend_op.js";
 
+/** @typedef {import("cables/src/core/core_patch.js").PatchConfig} PatchConfig */
+
 /**
  * @extends Patch<UiOp>
  */
@@ -15,7 +17,7 @@ class UiPatch extends Patch
     #log = new Logger("uipatch");
 
     /**
-     * @param {import("cables/src/core/core_patch.js").PatchConfig} cfg
+     * @param {PatchConfig} cfg
      */
     constructor(cfg)
     {

@@ -4,6 +4,9 @@ import { platform } from "../platform.js";
 import { getOpExamples, runOpExample, TEST_SERVER } from "./opexamples.js";
 import { getTestPatches, OP_TESTS_PATCHLIST_ID, runLoadedPatchTests, runTestPatch } from "./optests.js";
 
+/** @typedef {import("./testrunner.js").TestResult} TestResult */
+/** @typedef {import("./index.js")} TestsIndex */
+
 /**
  * @typedef TestEntry
  * @property {string} id
@@ -18,10 +21,10 @@ import { getTestPatches, OP_TESTS_PATCHLIST_ID, runLoadedPatchTests, runTestPatc
  * @property {string} entryName what the entries are, for the summary
  * @property {boolean} sendResults post results to discord
  * @property {() => Promise<TestEntry[]>} load
- * @property {(entry: TestEntry) => Promise<import("./testrunner.js").TestResult>} run
+ * @property {(entry: TestEntry) => Promise<TestResult>} run
  */
 
-/** @type {import("./index.js")} - loaded on first use, keeps mocha and chai out of the main bundle */
+/** @type {TestsIndex} - loaded on first use, keeps mocha and chai out of the main bundle */
 let mochaTests = null;
 
 async function loadMocha()
@@ -37,7 +40,7 @@ async function loadMocha()
 /**
  * runs one top level mocha suite, its nested suites become the test cases
  * @param {string} suiteTitle
- * @returns {Promise<import("./testrunner.js").TestResult>}
+ * @returns {Promise<TestResult>}
  */
 async function runMochaSuite(suiteTitle)
 {

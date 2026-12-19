@@ -20,6 +20,15 @@ import { ModalOpName } from "../dialogs/modalopname.js";
 import { CmdOps } from "../commands/cmd_op.js";
 import ModalOpNotFound from "../dialogs/modalopnotfound.js";
 
+/** @typedef {import("cables-shared-client").activityFeed} ActivityFeed */
+/** @typedef {import("cables-shared-client").ApiError} ApiError */
+/** @typedef {import("cables-shared-client").OpDoc} OpDoc */
+/** @typedef {import("cables/src/core/core_op.js").OpName} OpName */
+/** @typedef {import("cables-shared-client").OpCredit} OpCredit */
+/** @typedef {import("cables/src/core/core_op.js").OpId} OpId */
+/** @typedef {import("cables-shared-client").SerializedPatch} SerializedPatch */
+/** @typedef {import("cables-shared-client").SerializedOp} SerializedOp */
+
 // todo: merge serverops and opdocs.js and/or response from server ? ....
 
 /**
@@ -32,7 +41,7 @@ import ModalOpNotFound from "../dialogs/modalopnotfound.js";
  * @property {boolean} isAdmin
  * @property {boolean} isSupporter
  * @property {boolean} hasWriteRights
- * @property {import("cables-shared-client").activityFeed} activityFeed
+ * @property {ActivityFeed} activityFeed
  */
 
 /**
@@ -61,7 +70,7 @@ import ModalOpNotFound from "../dialogs/modalopnotfound.js";
  */
 
 /**
- * @typedef {import("cables-shared-client").ApiError & { data: OpNotFoundErrorData }} OpNotFoundApiError
+ * @typedef {ApiError & { data: OpNotFoundErrorData }} OpNotFoundApiError
  */
 
 /**
@@ -79,7 +88,7 @@ export default class ServerOps
     static EVENT_OP_RENAME_FINISHED = "OpWasRenamed";
     static EVENT_OP_FILE_DELETE_FINISHED = "OpFilesWereDeleted";
 
-    /** @type {import("cables-shared-client").OpDoc[]} */
+    /** @type {OpDoc[]} */
     #opDocs = [];
     #log = new Logger("opsserver");
     #patchId;
@@ -252,7 +261,7 @@ export default class ServerOps
     // }
 
     /**
-     * @param {import("cables/src/core/core_op.js").OpName} name
+     * @param {OpName} name
      * @param {function} cb
      * @param {boolean} openEditor
      */
@@ -914,8 +923,8 @@ export default class ServerOps
 
     /**
      *
-     * @param {import("cables-shared-client").OpDoc} opDocs
-     * @param {import("cables-shared-client").OpCredit} opCredit
+     * @param {OpDoc} opDocs
+     * @param {OpCredit} opCredit
      * @param {Function} done
      */
     addOpCredit(opDocs, opCredit, done)
@@ -928,8 +937,8 @@ export default class ServerOps
 
     /**
      *
-     * @param {import("cables-shared-client").OpDoc} opDocs
-     * @param {import("cables-shared-client").OpCredit} opCredit
+     * @param {OpDoc} opDocs
+     * @param {OpCredit} opCredit
      * @param {Function} done
      */
     removeOpCredit(opDocs, opCredit, done)
@@ -1891,7 +1900,7 @@ export default class ServerOps
     }
 
     /**
-     * @param {import("cables/src/core/core_op.js").OpId|import("cables/src/core/core_op.js").OpName} opIdentifier
+     * @param {OpId|OpName} opIdentifier
      * @param {Function} _next
      */
     loadOpDependencies(opIdentifier, _next, reload = false)
@@ -2020,7 +2029,7 @@ export default class ServerOps
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatch} proj
+     * @param {SerializedPatch} proj
      */
     getMissingOps(proj)
     {
@@ -2108,7 +2117,7 @@ export default class ServerOps
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedOp} op
+     * @param {SerializedOp} op
      * @param {Function} cb
      * @param {Boolean} forceReload
      */
@@ -2249,12 +2258,12 @@ export default class ServerOps
     /**
      * @callback FetchOpDocCallback
      * @param {any} err
-     * @param {import("cables-shared-client").OpDoc} categories
+     * @param {OpDoc} categories
      */
 
     /**
      *
-     * @param {import("cables/src/core/core_op.js").OpId} opId
+     * @param {OpId} opId
      * @param {FetchOpDocCallback} cb
      */
     fetchOpDocs(opId, cb)
@@ -2355,7 +2364,7 @@ export default class ServerOps
     }
 
     /**
-     * @param {import("cables-shared-client").ApiError} err
+     * @param {ApiError} err
      */
     showApiError(err)
     {
@@ -2381,7 +2390,7 @@ export default class ServerOps
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedOp} op
+     * @param {SerializedOp} op
      */
     getOpIdentifier(op)
     {

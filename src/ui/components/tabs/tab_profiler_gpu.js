@@ -2,6 +2,8 @@ import defaultOps from "../../defaultops.js";
 import Tab from "../../elements/tabpanel/tab.js";
 import { gui } from "../../gui.js";
 
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 /**
  * tab panel to profile and analyze GPU performance
  */
@@ -9,7 +11,7 @@ export class GpuProfiler
 {
 
     /**
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
+     * @param {TabPanel} tabs
      */
     constructor(tabs)
     {

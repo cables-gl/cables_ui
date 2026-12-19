@@ -7,6 +7,9 @@ import srcShaderGlRectInstancerVert from "./glrectinstancer_glsl.vert";
 import { gui } from "../gui.js";
 import { UserSettings, userSettings } from "../components/usersettings.js";
 
+/** @typedef {import("cables").Port} Port */
+/** @typedef {import("./glrect.js").GlRectOptions} GlRectOptions */
+
 /**
  * @typedef {Object} GlRectInstancerOptions
  * @property {String} [name]
@@ -242,7 +245,7 @@ export default class GlRectInstancer extends Events
     /**
      * @param {string | number} slot
      * @param {Texture} tex
-     * @param {boolean | import("cables").Port} sdf
+     * @param {boolean | Port} sdf
      */
     setTexture(slot, tex, sdf)
     {
@@ -690,7 +693,7 @@ export default class GlRectInstancer extends Events
     }
 
     /**
-     * @param {import("./glrect.js").GlRectOptions} options
+     * @param {GlRectOptions} options
      */
     createRect(options)
     {

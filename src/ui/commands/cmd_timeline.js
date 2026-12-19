@@ -2,12 +2,14 @@ import { helper } from "cables-shared-client";
 import ModalDialog from "../dialogs/modaldialog.js";
 import { gui } from "../gui.js";
 
+/** @typedef {import("./commands.js").CommandObject} CommandObject */
+
 export { CmdTimeline };
 
 class CmdTimeline
 {
 
-    /** @type {import("./commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     static get commands()
     {
         return [

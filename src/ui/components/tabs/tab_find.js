@@ -11,6 +11,8 @@ import { gui } from "../../gui.js";
 import { UiOp } from "../../core_extend_op.js";
 import { editorSession } from "../../elements/tabpanel/editor_session.js";
 
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 /** Tab for searching through the patch. */
 export default class FindTab
 {
@@ -33,7 +35,7 @@ export default class FindTab
     #closed = false;
 
     /**
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
+     * @param {TabPanel} tabs
      * @param {string} str
      */
     constructor(tabs, str)

@@ -4,6 +4,8 @@ import ModalDialog from "../dialogs/modaldialog.js";
 import Gui, { gui } from "../gui.js";
 import { notify, notifyError } from "../elements/notification.js";
 
+/** @typedef {import("./commands.js").CommandObject} CommandObject */
+
 const CABLES_CMD_RENDERER = {};
 
 export { CmdRenderer };
@@ -11,7 +13,7 @@ export { CmdRenderer };
 class CmdRenderer
 {
 
-    /** @type {import("./commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     static get commands()
     {
 

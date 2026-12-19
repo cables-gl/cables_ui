@@ -3,13 +3,15 @@ import Tab from "../../elements/tabpanel/tab.js";
 import { gui } from "../../gui.js";
 import { editorSession } from "../../elements/tabpanel/editor_session.js";
 
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 export class TabProfilerMemory
 {
     static NAME = "tabProfilerMemory";
     #tab = null;
 
     /**
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
+     * @param {TabPanel} tabs
      */
     constructor(tabs)
     {

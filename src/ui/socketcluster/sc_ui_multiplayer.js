@@ -6,11 +6,13 @@ import { platform } from "../platform.js";
 import { contextMenu } from "../elements/contextmenu.js";
 import { CmdUi } from "../commands/cmd_ui.js";
 
+/** @typedef {import("./sc_connection.js").default} ScConnection */
+
 export default class ScUiMultiplayer extends Events
 {
 
     /**
-     * @param {import("./sc_connection.js").default} connection
+     * @param {ScConnection} connection
      */
     constructor(connection)
     {

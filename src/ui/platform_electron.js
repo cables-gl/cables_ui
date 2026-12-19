@@ -5,12 +5,15 @@ import { notify, notifyError } from "./elements/notification.js";
 import { gui } from "./gui.js";
 import { GuiText } from "./text.js";
 
+/** @typedef {import("./platform.js").PlatformConfig} PlatformConfig */
+/** @typedef {import("./dialogs/modaldialog.js").ModalDialogSubmitCallback} ModalDialogSubmitCallback */
+
 /** Platform implementation for the standalone (electron) version. */
 export default class PlatformElectron extends Platform
 {
 
     /**
-     * @param {import("./platform.js").PlatformConfig} cfg
+     * @param {PlatformConfig} cfg
      */
     constructor(cfg)
     {
@@ -106,7 +109,7 @@ export default class PlatformElectron extends Platform
     createBackup()
     {
 
-        /**  @type {import("./dialogs/modaldialog.js").ModalDialogSubmitCallback} */
+        /**  @type {ModalDialogSubmitCallback} */
         const showBackupDialog = (done) =>
         {
             done();

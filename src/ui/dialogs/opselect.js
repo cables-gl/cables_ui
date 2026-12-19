@@ -11,6 +11,10 @@ import opNames from "../opnameutils.js";
 import { platform } from "../platform.js";
 import { UserSettings, userSettings } from "../components/usersettings.js";
 
+/** @typedef {import("../core_extend_op.js").UiOp} UiOp */
+/** @typedef {import("cables").Op} Op */
+/** @typedef {import("../components/opsearch.js").OpSearchListItem} OpSearchListItem */
+
 /**
  * @typedef OpSelectOptions
  * @property {string} [search]
@@ -602,9 +606,9 @@ export default class OpSelect
 
     /**
      * @param {OpSelectOptions} options
-     * @param {import("../core_extend_op.js").UiOp | import("cables").Op} [linkOp]
+     * @param {UiOp | Op} [linkOp]
      * @param {Port} [linkPort]
-     * @param {import("cables").Link} [link]
+     * @param {Link} [link]
      */
     show(options, linkOp, linkPort, link)
     {
@@ -922,7 +926,7 @@ export default class OpSelect
 
     /**
      * @param {string} opName
-     * @returns {import("../components/opsearch.js").OpSearchListItem}
+     * @returns {OpSearchListItem}
      */
     getListItemByOpName(opName)
     {

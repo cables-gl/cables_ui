@@ -20,6 +20,9 @@ import ModalOpCredits from "../../dialogs/modalopcredits.js";
 import ModalError from "../../dialogs/modalerror.js";
 import ModalDialog from "../../dialogs/modaldialog.js";
 
+/** @typedef {import("cables-shared-client").OpDoc} OpDoc */
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 /**
  * tab panel for managing ops: attachments,libs etc.
  */
@@ -46,13 +49,13 @@ export default class TabManageOp
     /** @type {number} */
     #timeout;
 
-    /** @type {import("cables-shared-client").OpDoc} */
+    /** @type {OpDoc} */
     #opDoc;
 
     /**
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
+     * @param {TabPanel} tabs
      * @param {String} opId
-     * @param {import("cables-shared-client").OpDoc} [opDoc]
+     * @param {OpDoc} [opDoc]
      */
     constructor(tabs, opId, opDoc = null)
     {

@@ -18,6 +18,9 @@ import TabDebugger from "../components/tabs/tab_debugger.js";
 import { ModalOpName } from "../dialogs/modalopname.js";
 import { UiOp } from "../core_extend_op.js";
 
+/** @typedef {import("./commands.js").CommandObject} CommandObject */
+/** @typedef {import("cables/src/core/core_op.js").OpId} OpId */
+
 export { CmdPatch };
 
 const log = new Logger("CMD_PATCH");
@@ -25,7 +28,7 @@ const log = new Logger("CMD_PATCH");
 class CmdPatch
 {
 
-    /** @type {import("./commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     static get commands()
     {
         return [
@@ -1503,7 +1506,7 @@ class CmdPatch
     }
 
     /**
-     * @param {import("cables/src/core/core_op.js").OpId} opId
+     * @param {OpId} opId
      * @param {string} opName
      */
     static editOpSummary(opId, opName, oldSummary = "")

@@ -2,8 +2,10 @@ import { TalkerAPI } from "cables-shared-client";
 import { CmdPatch } from "../../commands/cmd_patch.js";
 import subPatchOpUtil from "../../subpatchop_util.js";
 
+/** @typedef {import("../index.js").TestContext} TestContext */
+
 /**
- * @param {import("../index.js").TestContext} t
+ * @param {TestContext} t
  */
 export default function (t)
 {

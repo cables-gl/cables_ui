@@ -14,6 +14,8 @@ import GlOp from "./glop.js";
 import { UiOp } from "../core_extend_op.js";
 import GlPort from "./glport.js";
 
+/** @typedef {import("cables-shared-client/src/eventlistener.js").EventListener} EventListener */
+
 /** A link on the patchfield, drawn with {@link GlCable}. */
 export default class GlLink
 {
@@ -39,7 +41,7 @@ export default class GlLink
     #cable;
     #visible;
 
-    /** @type {import("cables-shared-client/src/eventlistener.js").EventListener[]} */
+    /** @type {EventListener[]} */
     #orderListeners = [];
 
     /** @type {Link} */

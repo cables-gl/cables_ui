@@ -3,6 +3,8 @@ import ModalDialog from "./modaldialog.js";
 import { gui } from "../gui.js";
 import { getHandleBarHtml } from "../utils/handlebars.js";
 
+/** @typedef {import("cables-shared-client").OpDirInfo} OpDirInfo */
+
 /**
  * @callback ModalOpMoveCallback
  * @param {String} targetDir
@@ -30,7 +32,7 @@ export class ModalOpMove
      * @param {String} opName
      * @param {String} opId
      * @param {String} currentDir
-     * @param {import("cables-shared-client").OpDirInfo[]} opDirs
+     * @param {OpDirInfo[]} opDirs
      * @param {ModalOpMoveCallback} callback
      */
     constructor(opName, opId, currentDir, opDirs, callback)
@@ -89,7 +91,7 @@ export class ModalOpMove
     }
 
     /**
-     * @param {import("cables-shared-client").OpDirInfo[]} [opDirs]
+     * @param {OpDirInfo[]} [opDirs]
      * @returns {String}
      */
     #getHtml(opDirs = [])

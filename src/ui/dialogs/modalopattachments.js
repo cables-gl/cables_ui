@@ -2,6 +2,8 @@ import ModalDialog from "./modaldialog.js";
 import OpAttachmentTabPanel from "../elements/tabpanel/opattachmenttabpanel.js";
 import { gui } from "../gui.js";
 
+/** @typedef {import("./modaldialog.js").ModalDialogOptions} ModalDialogOptions */
+
 /** @typedef {import("cables-shared-client").OpDoc} OpDoc */
 
 export default class ModalOpAttachments
@@ -29,7 +31,7 @@ export default class ModalOpAttachments
         this.#opDoc = opDoc;
         this.#canEdit = gui.serverOps.canEditOp(gui.user, this.#opDoc.name);
 
-        /** @type {import("./modaldialog.js").ModalDialogOptions} */
+        /** @type {ModalDialogOptions} */
         const modalOptions = {
             "title": "Create attachment for " + this.#opDoc.name,
             "html": this.getHtml()

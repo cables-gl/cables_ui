@@ -7,6 +7,8 @@ import { UserSettings, userSettings } from "../usersettings.js";
 import { logFilter } from "../../utils/logfilter.js";
 import { platform } from "../../platform.js";
 
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 /** Tab that shows the output of the cables logger. */
 export default class LogTab extends Events
 {
@@ -25,7 +27,7 @@ export default class LogTab extends Events
     #tab;
 
     /**
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
+     * @param {TabPanel} tabs
      */
     constructor(tabs)
     {

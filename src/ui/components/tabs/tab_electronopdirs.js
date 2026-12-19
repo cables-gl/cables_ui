@@ -12,6 +12,8 @@ import Collapsable from "../collapsable.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
 import TabManageOp from "./tab_manage_op.js";
 
+/** @typedef {import("cables-shared-client").OpDirInfo} OpDirInfo */
+
 export default class ElectronOpDirs
 {
     static TABSESSION_NAME = "opdirs";
@@ -43,7 +45,7 @@ export default class ElectronOpDirs
             if (!err && r.data)
             {
 
-                /** @type import("cables-shared-client").OpDirInfo[] */
+                /** @type OpDirInfo[] */
                 const opDirs = r.data;
                 const templateVars = [];
                 opDirs.forEach((dir) =>

@@ -8,6 +8,10 @@ import { updateHoverToolTip } from "../elements/tooltips.js";
 import { GuiText } from "../text.js";
 import { KeyNavJump } from "./keynavjump.js";
 
+/** @typedef {import("./gllink.js").default} GlLink */
+/** @typedef {import("cables/src/core/core_op.js").Op<any>} OpAny */
+/** @typedef {import("../core_extend_op.js").UiOp} UiOp */
+
 export class KeyNav
 {
     static CONTEXT_MODE = "keynav";
@@ -24,7 +28,7 @@ export class KeyNav
     /** @type {number} -1 = port itself, else index into port.links */
     #linkIdx = -1;
 
-    /** @type {import("./gllink.js").default} */
+    /** @type {GlLink} */
     #glLink = null;
 
     /** @type {Port[]} previously visited ports, newest last */
@@ -32,7 +36,7 @@ export class KeyNav
 
     static MAX_HISTORY = 30;
 
-    /** @type {import("cables/src/core/core_op.js").Op<any>} last clicked op, keynav starts here */
+    /** @type {OpAny} last clicked op, keynav starts here */
     #startOp = null;
 
     /** @type {KeyNavJump} */
@@ -63,7 +67,7 @@ export class KeyNav
 
     /**
      * current op deleted: go back to the last visited port that still exists
-     * @param {import("cables/src/core/core_op.js").Op<any>} op
+     * @param {OpAny} op
      */
     #onOpDeleted(op)
     {
@@ -87,7 +91,7 @@ export class KeyNav
     }
 
     /**
-     * @param {import("../core_extend_op.js").UiOp | import("cables/src/core/core_op.js").Op<any>} theOp
+     * @param {UiOp | OpAny} theOp
      */
     gotoOp(theOp)
     {
@@ -98,7 +102,7 @@ export class KeyNav
     }
 
     /**
-     * @param {import("cables/src/core/core_op.js").Op<any>} op
+     * @param {OpAny} op
      */
     setStartOp(op)
     {

@@ -9,6 +9,8 @@ import { UserSettings, userSettings } from "../components/usersettings.js";
 import GlPatch from "./glpatch.js";
 import { UiOp } from "../core_extend_op.js";
 
+/** @typedef {import("cables-shared-client").SerializedPatchUi} SerializedPatchUi */
+
 /**
  * Viewbox of current patch
  *
@@ -630,7 +632,7 @@ export default class GlViewBox
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatchUi} dataui
+     * @param {SerializedPatchUi} dataui
      */
     serialize(dataui)
     {
@@ -641,7 +643,7 @@ export default class GlViewBox
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatchUi} dataui
+     * @param {SerializedPatchUi} dataui
      */
     deSerialize(dataui)
     {

@@ -9,6 +9,8 @@ import { Commands } from "../../commands/commands.js";
 import { InputBindings } from "../../inputbindings.js";
 import { platform } from "../../platform.js";
 
+/** @typedef {import("../../inputbindings.js").KeyOverride} KeyOverride */
+
 export default class TabInputBindings
 {
     static TABSESSION_NAME = "InputBindings";
@@ -155,7 +157,7 @@ export default class TabInputBindings
     }
 
     /**
-     * @param {import("../../inputbindings.js").KeyOverride} existing
+     * @param {KeyOverride} existing
      */
     editKeyOverride(existing)
     {

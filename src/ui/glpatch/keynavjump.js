@@ -1,6 +1,8 @@
 import { gui } from "../gui.js";
 import GlPatch from "./glpatch.js";
 
+/** @typedef {import("cables/src/core/core_op.js").Op<any>} OpAny */
+
 /**
  * jump mode: shows a label on every op on screen
  */
@@ -11,10 +13,10 @@ export class KeyNavJump
     /** @type {GlPatch} */
     #glPatch;
 
-    /** @type {(op:import("cables/src/core/core_op.js").Op<any>)=>void} */
+    /** @type {(op:OpAny)=>void} */
     #onJump;
 
-    /** @type {{label:string, op:import("cables/src/core/core_op.js").Op<any>, ele:HTMLElement}[]} */
+    /** @type {{label:string, op:OpAny, ele:HTMLElement}[]} */
     #targets = [];
 
     #typed = "";
@@ -26,7 +28,7 @@ export class KeyNavJump
 
     /**
      * @param {GlPatch} glPatch
-     * @param {(op:import("cables/src/core/core_op.js").Op<any>)=>void} onJump
+     * @param {(op:OpAny)=>void} onJump
      */
     constructor(glPatch, onJump)
     {

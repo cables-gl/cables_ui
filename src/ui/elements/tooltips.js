@@ -3,6 +3,8 @@ import { Link, Port, utils } from "cables";
 import { GuiText } from "../text.js";
 import { gui } from "../gui.js";
 
+/** @typedef {import("../glpatch/gllink.js").default} GlLink */
+
 let tooltipTimeout = null;
 let eleTooltip = null;
 let inited = false;
@@ -185,8 +187,8 @@ function getPortDescription(thePort, overlink)
 
 /**
  * @param {MouseEvent|Object} event
- * @param {import("cables").Port} port
- * @param {boolean | import("../glpatch/gllink.js").default} overlink
+ * @param {Port} port
+ * @param {boolean | GlLink} overlink
  * @param {{noRepeat?:boolean, noInfo?:boolean}} [options] noInfo: do not show port mouse hints in the info line
  */
 export function updateHoverToolTip(event, port, overlink, options = {})

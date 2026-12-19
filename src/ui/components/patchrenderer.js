@@ -1,5 +1,10 @@
 import { Events } from "cables-shared-client";
 
+/** @typedef {import("cables-shared-client").SerializedPatch} SerializedPatch */
+/** @typedef {import("../glpatch/keynav.js").KeyNav} KeyNav */
+/** @typedef {import("../core_extend_op.js").UiOp} UiOp */
+/** @typedef {import("../glpatch/glop.js").default} GlOp */
+
 /**
  * Base for patch renderers (GlPatch, NoPatchEditor), defines what PatchView can call on them.
  */
@@ -24,7 +29,7 @@ export default class PatchRenderer extends Events
      */
     setSize(_x, _y, _w, _h) {}
 
-    /** @param {import("cables-shared-client").SerializedPatch} _proj */
+    /** @param {SerializedPatch} _proj */
     setProject(_proj) {}
 
     /** @returns {boolean} */
@@ -45,15 +50,15 @@ export default class PatchRenderer extends Events
      */
     center(_x, _y) {}
 
-    /** @returns {import("../glpatch/keynav.js").KeyNav} */
+    /** @returns {KeyNav} */
     getKeyNav() { return null; }
 
     /**
-     * @param {import("../core_extend_op.js").UiOp} _op
-     * @returns {import("../glpatch/glop.js").default}
+     * @param {UiOp} _op
+     * @returns {GlOp}
      */
     getGlOp(_op) { return null; }
 
-    /** @param {Object<string, import("../glpatch/glop.js").default>|import("../glpatch/glop.js").default[]} _glOps */
+    /** @param {Object<string, GlOp>|GlOp[]} _glOps */
     updateOpsAreaMembership(_glOps) {}
 }

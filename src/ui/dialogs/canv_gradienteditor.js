@@ -3,6 +3,9 @@ import { utils } from "cables";
 import CanvasPointEditor from "./canv_pointeditor.js";
 import { DomEvents } from "../theme.js";
 
+/** @typedef {import("./canv_pointeditor.js").CanvasPointEditorOptions} CanvasPointEditorOptions */
+/** @typedef {import("./canv_pointeditor.js").KeyObject} KeyObject */
+
 /**
  * gradient editor dialog
  */
@@ -14,7 +17,7 @@ export class GradientEditor extends CanvasPointEditor
     /**
      * @param {any} opid
      * @param {any} portname
-     * @param {import("./canv_pointeditor.js").CanvasPointEditorOptions} options
+     * @param {CanvasPointEditorOptions} options
      */
     constructor(opid, portname, options)
     {
@@ -67,7 +70,7 @@ export class GradientEditor extends CanvasPointEditor
     }
 
     /**
-     * @param {import("./canv_pointeditor.js").KeyObject[]} keys
+     * @param {KeyObject[]} keys
      */
     static getCssGradientString(keys)
     {

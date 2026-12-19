@@ -5,6 +5,8 @@ import { nl } from "cables-corelibs/cg/constants.js";
 import overlayShaderVert from "./overlaymeshes.vert";
 import { gui } from "../../gui.js";
 
+/** @typedef {import("cables").Op} CablesOp */
+
 const helperMeshes = {};
 helperMeshes.count = 0;
 
@@ -727,7 +729,7 @@ helperMeshes.drawCube = function (op, sizeX, sizeY, sizeZ, options = {})
 /**
  * box for orthographic, frustum for perspective projections
  *
- * @param {import("cables").Op} op
+ * @param {CablesOp} op
  * @param {mat4} viewProjMatrix
  */
 helperMeshes.drawFrustum = function (op, viewProjMatrix)

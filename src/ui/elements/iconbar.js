@@ -5,10 +5,12 @@ import { gui } from "../gui.js";
 import { userSettings } from "../components/usersettings.js";
 import { Commands } from "../commands/commands.js";
 
+/** @typedef {import("../commands/commands.js").CommandObject} CommandObject */
+
 export default class IconBar
 {
 
-    /** @type {import("../commands/commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     #items = [];
     #eleContainer = null;
     #id = uuid();
@@ -103,7 +105,7 @@ export default class IconBar
     }
 
     /**
-     * @param {import("../commands/commands.js").CommandObject} item
+     * @param {CommandObject} item
      */
     addItem(item)
     {

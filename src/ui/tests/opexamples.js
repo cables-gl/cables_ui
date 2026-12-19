@@ -4,6 +4,8 @@ import { platform } from "../platform.js";
 import namespace from "../namespaceutils.js";
 import TestRunner from "./testrunner.js";
 
+/** @typedef {import("./testrunner.js").TestResult} TestResult */
+
 // example and op test patches are always loaded from the dev server
 export const TEST_SERVER = { "serverUrl": "https://dev.cables.gl", "assetUrl": "https://devsandbox.cables.gl" };
 
@@ -37,7 +39,7 @@ export function getOpExamples()
 
 /**
  * @param {string} projectId
- * @returns {Promise<import("./testrunner.js").TestResult>}
+ * @returns {Promise<TestResult>}
  */
 export async function runOpExample(projectId)
 {

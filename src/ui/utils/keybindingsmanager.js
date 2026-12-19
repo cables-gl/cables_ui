@@ -5,6 +5,8 @@ import Gui, { gui } from "../gui.js";
 import { getHandleBarHtml } from "./handlebars.js";
 import { InputBindings } from "../inputbindings.js";
 
+/** @typedef {import("../inputbindings.js").KeyCombo} KeyCombo */
+
 /**
  * @typedef KeyOptions
  * @property {number} [minRestriction]
@@ -106,7 +108,7 @@ export default class KeyBindingsManager extends Events
     }
 
     /**
-     * @param {import("../inputbindings.js").KeyCombo} combo
+     * @param {KeyCombo} combo
      * @param {string} context
      * @returns {string[]}
      */

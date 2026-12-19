@@ -4,6 +4,8 @@ import ModalDialog from "./modaldialog.js";
 import { gui } from "../gui.js";
 import { platform } from "../platform.js";
 
+/** @typedef {import("../api/opsserver.js").OpNotFoundApiError} OpNotFoundApiError */
+
 export default class ModalOpNotFound
 {
 
@@ -17,7 +19,7 @@ export default class ModalOpNotFound
      *
      * @param {String} opIdentifier
      * @param {String} oldName
-     * @param {import("../api/opsserver.js").OpNotFoundApiError} [apiError]
+     * @param {OpNotFoundApiError} [apiError]
      * @param {Function} [cb]
      */
     constructor(opIdentifier, oldName, apiError = null, cb = null)

@@ -8,12 +8,15 @@ import { platform } from "../platform.js";
 import ModalDialog from "../dialogs/modaldialog.js";
 import { ModalOpMove } from "../dialogs/modalopmove.js";
 
+/** @typedef {import("./commands.js").CommandObject} CommandObject */
+/** @typedef {import("cables-shared-client").OpDoc} OpDoc */
+
 export { CmdOps };
 
 class CmdOps
 {
 
-    /** @type {import("./commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     static get commands()
     {
 
@@ -299,7 +302,7 @@ class CmdOps
     }
 
     /**
-     * @param {import("cables-shared-client").OpDoc} [opDoc] default is the first selected op
+     * @param {OpDoc} [opDoc] default is the first selected op
      */
     static moveOp(opDoc = null)
     {

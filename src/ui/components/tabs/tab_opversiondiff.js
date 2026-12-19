@@ -6,7 +6,11 @@ import { gui } from "../../gui.js";
 import { platform } from "../../platform.js";
 import opNames from "../../opnameutils.js";
 
-/** @type {import("./cm_libs.js")} - codemirror, loaded when the first diff is shown */
+/** @typedef {import("./cm_libs.js")} CmLibs */
+/** @typedef {import("@codemirror/merge").MergeView} MergeViewType */
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
+/** @type {CmLibs} - codemirror, loaded when the first diff is shown */
 let cm = null;
 
 export default class TabOpVersionDiff
@@ -24,11 +28,11 @@ export default class TabOpVersionDiff
     #previousName;
     #fileName;
 
-    /** @type {import("@codemirror/merge").MergeView} */
+    /** @type {MergeViewType} */
     #mergeView = null;
 
     /**
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
+     * @param {TabPanel} tabs
      * @param {string} opName
      * @param {string} [attachmentName]
      */

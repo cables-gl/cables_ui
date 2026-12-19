@@ -8,6 +8,8 @@ import { platform } from "../../platform.js";
 import ModalDialog from "../../dialogs/modaldialog.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
 
+/** @typedef {import("../../elements/tabpanel/tab.js").TabOptions} TabOptions */
+
 /** @typedef {import("cables-shared-client").OpDoc} OpDoc */
 
 /** Tab to manage op dependencies like libs or npm modules. */
@@ -55,7 +57,7 @@ export default class OpDependencyTab extends Tab
      * @param {string} title
      * @param {string} sourceType
      * @param {OpDoc} opDoc
-     * @param {import("../../elements/tabpanel/tab.js").TabOptions} tabOptions
+     * @param {TabOptions} tabOptions
      */
     constructor(tabs, title, sourceType, opDoc, tabOptions = {})
     {

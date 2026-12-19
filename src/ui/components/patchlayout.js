@@ -1,6 +1,8 @@
 import gluiconfig from "../glpatch/gluiconfig.js";
 import { UiOp } from "../core_extend_op.js";
 
+/** @typedef {import("../glpatch/glpatch.js").default} GlPatch */
+
 const GRID_X = gluiconfig.snapGridX;
 const GRID_Y = gluiconfig.snapGridY;
 const GAP_X = 2 * GRID_X;
@@ -86,7 +88,7 @@ export default class PatchLayout
     #selected = new Set();
 
     /**
-     * @param {import("../glpatch/glpatch.js").default} glPatch
+     * @param {GlPatch} glPatch
      */
     constructor(glPatch)
     {

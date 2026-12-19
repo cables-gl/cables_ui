@@ -21,13 +21,16 @@ import undo from "../utils/undo.js";
 import { editorSession } from "../elements/tabpanel/editor_session.js";
 import Tab from "../elements/tabpanel/tab.js";
 
+/** @typedef {import("./commands.js").CommandObject} CommandObject */
+/** @typedef {import("cables-shared-client").BuildInfo} BuildInfo */
+
 export { CmdUi };
 
 class CmdUi
 {
     static TABSESSION_NAME_BUILDINFO = "buildinfo";
 
-    /** @type {import("./commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     static get commands()
     {
 
@@ -481,7 +484,7 @@ class CmdUi
     {
         let infoHtml = "no info available";
 
-        /** @type {import("cables-shared-client").BuildInfo} */
+        /** @type {BuildInfo} */
         const buildInfo = CABLESUILOADER.buildInfo;
         if (buildInfo)
         {

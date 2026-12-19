@@ -7,6 +7,8 @@ import { platform } from "../../platform.js";
 import TabPanel from "../../elements/tabpanel/tabpanel.js";
 import ModalDialog from "../../dialogs/modaldialog.js";
 
+/** @typedef {import("../../elements/tabpanel/tab.js").TabOptions} TabOptions */
+
 /** @typedef {import("cables-shared-client").OpDoc} OpDoc */
 
 /** Tab to edit an attachment of an op. */
@@ -40,7 +42,7 @@ export default class OpAttachmentTab extends Tab
      * @param {string} title
      * @param {string} sourceType
      * @param {OpDoc} opDoc
-     * @param {import("../../elements/tabpanel/tab.js").TabOptions} tabOptions
+     * @param {TabOptions} tabOptions
      */
     constructor(tabs, title, sourceType, opDoc, tabOptions = {})
     {

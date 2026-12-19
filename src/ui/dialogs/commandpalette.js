@@ -7,6 +7,8 @@ import { UserSettings, userSettings } from "../components/usersettings.js";
 import { Commands } from "../commands/commands.js";
 import { getHandleBarHtml } from "../utils/handlebars.js";
 
+/** @typedef {import("../commands/commands.js").CommandObject} CommandObject */
+
 Commands.init();
 
 /**
@@ -14,7 +16,7 @@ Commands.init();
  * @property {boolean} [cablesCommands]
  * @property {boolean} [showCategory]
  * @property {boolean} [showIcons]
- * @property {import("../commands/commands.js").CommandObject[]} [commands]
+ * @property {CommandObject[]} [commands]
  */
 
 /** Searchable command palette (cmd/ctrl+p). */
@@ -41,7 +43,7 @@ export class CommandPalette
 
     #bg = new ModalBackground();
 
-    /** @type {import("../commands/commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     dynamicCmds = [];
 
     /**

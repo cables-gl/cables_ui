@@ -2,6 +2,8 @@ import { ele } from "cables-shared-client";
 import Gui, { gui } from "../../gui.js";
 import { UserSettings, userSettings } from "../usersettings.js";
 
+/** @typedef {import("cables-corelibs").CgContext} CgContext */
+
 /**
  * the icon bar below the renderer canvas
  */
@@ -11,7 +13,7 @@ export default class CanvasUi
     #canvasEle;
 
     /**
-     * @param {import("cables-corelibs").CgContext} [_cg]
+     * @param {CgContext} [_cg]
      * @param {HTMLCanvasElement} [_canvEle]
      */
     constructor(_cg = null, _canvEle)

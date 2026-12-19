@@ -10,12 +10,15 @@ import opNames from "../opnameutils.js";
 import { gui } from "../gui.js";
 import { platform } from "../platform.js";
 
+/** @typedef {import("cables-shared-client").OpDoc} OpDoc */
+/** @typedef {import("cables-shared-client").OpDocsAll} OpDocsAll */
+
 /** Loads and stores the documentation of all ops. */
 export default class OpDocs
 {
     #log = new Logger("OpDocs");
 
-    /** @type {Object<string, Map<string, import("cables-shared-client").OpDoc>>} */
+    /** @type {Object<string, Map<string, OpDoc>>} */
     #index = {};
     #indexedDocs = null;
     #indexedLength = 0;
@@ -23,7 +26,7 @@ export default class OpDocs
     constructor()
     {
 
-        /** @type {import("cables-shared-client").OpDoc[]} */
+        /** @type {OpDoc[]} */
         this._opDocs = [];
         this.libs = [];
         this.coreLibs = [];
@@ -35,7 +38,7 @@ export default class OpDocs
     {
         if (window.logStartup) logStartup("Op docs loaded");
 
-        /** @type {import("cables-shared-client").OpDocsAll} */
+        /** @type {OpDocsAll} */
         const res = CABLESUILOADER.preload.opDocsAll;
         this._extensions = res.extensions;
         this._teamnamespaces = res.teamNamespaces;
@@ -247,7 +250,7 @@ export default class OpDocs
     }
 
     /**
-     * @param {import("cables-shared-client").OpDoc} op_docs
+     * @param {OpDoc} op_docs
      * @param {string} portname
      * @param {number} type
      */
@@ -274,7 +277,7 @@ export default class OpDocs
     /**
      * Returns the op documentation object for an op
      * @param {string} opName - Complete op name (long form), e.g. "Ops.Value"
-     * @returns {import("cables-shared-client").OpDoc}
+     * @returns {OpDoc}
      */
     getOpDocByName(opName)
     {
@@ -302,7 +305,7 @@ export default class OpDocs
     /**
      * Returns the op documentation object for an op
      * @param {string} opId
-     * @returns {import("cables-shared-client").OpDoc|null}
+     * @returns {OpDoc|null}
      */
     getOpDocById(opId)
     {
@@ -322,7 +325,7 @@ export default class OpDocs
      * first op doc whose field equals value, like _opDocs.find() but indexed
      * @param {"id"|"name"|"objName"} field
      * @param {string} value
-     * @returns {import("cables-shared-client").OpDoc|null}
+     * @returns {OpDoc|null}
      */
     findOpDoc(field, value)
     {
@@ -481,7 +484,7 @@ export default class OpDocs
     }
 
     /**
-     * @param {import("cables-shared-client").OpDoc} opDoc
+     * @param {OpDoc} opDoc
      */
     removeOpDoc(opDoc)
     {

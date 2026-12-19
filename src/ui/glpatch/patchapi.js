@@ -7,6 +7,8 @@ import { gui } from "../gui.js";
 import GlPatch from "./glpatch.js";
 import { UiOp } from "../core_extend_op.js";
 
+/** @typedef {import("../core_extend_patch.js").UiPatch} UiPatch */
+
 const DEFAULT_ACTIVITY = 0;
 
 export default class GlPatchAPI
@@ -124,7 +126,7 @@ export default class GlPatchAPI
         const br = vb.screenToPatchCoord(vb.viewWidth, vb.viewHeight);
         const inView = (glop) => { return glop && glop.visible && glop.x + glop.w >= tl[0] && glop.x <= br[0] && glop.y + glop.h >= tl[1] && glop.y <= br[1]; };
 
-        const subPatchOps = /** @type {import("../core_extend_patch.js").UiPatch} */ (this._patch).getSubPatchOps(this._glPatch.subPatch);
+        const subPatchOps = /** @type {UiPatch} */ (this._patch).getSubPatchOps(this._glPatch.subPatch);
         const candidates = new Set(subPatchOps);
         for (const op of subPatchOps)
             for (let ip = 0; ip < op.portsOut.length; ip++)

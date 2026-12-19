@@ -1,12 +1,14 @@
 import { gui } from "../gui.js";
 import ModalDialog from "../dialogs/modaldialog.js";
 
+/** @typedef {import("./commands.js").CommandObject} CommandObject */
+
 export { CmdFiles };
 
 class CmdFiles
 {
 
-    /** @type {import("./commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     static get commands()
     {
         return [

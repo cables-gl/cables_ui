@@ -12,18 +12,27 @@ import { escapeHTML } from "../../utils/helper.js";
 import Tab from "../../elements/tabpanel/tab.js";
 import EditorBase from "./tab_editor.js";
 
+/** @typedef {import("./cm_libs.js")} CmLibs */
+/** @typedef {import("helix-cm6")} HelixCm6 */
+/** @typedef {import("@replit/codemirror-vim")} CodemirrorVim */
+/** @typedef {import("../../api/opsserver.js").LinterDiag} LinterDiag */
+/** @typedef {import("../editor.js").EditorOptions} EditorOptions */
+/** @typedef {import("@codemirror/view").ViewUpdate} ViewUpdate */
+/** @typedef {import("@codemirror/state").EditorState} EditorStateType */
+/** @typedef {import("helix-cm6").HelixStatus} HelixStatus */
+
 const CURSOR_LINES_STORAGE_KEY = "cables_editor_lines";
 const CURSOR_LINES_MAX_ENTRIES = 200;
 
 const DEFAULT_HELIX_CONFIG = "[editor]\ndefault-yank-register = \"+\"\n\n[editor.cursor-shape]\ninsert = \"bar\"\n";
 
-/** @type {import("./cm_libs.js")} - codemirror, loaded when the first editor opens */
+/** @type {CmLibs} - codemirror, loaded when the first editor opens */
 let cm = null;
 
-/** @type {import("helix-cm6")} - loaded on first use of a helix editor */
+/** @type {HelixCm6} - loaded on first use of a helix editor */
 let helixModule = null;
 
-/** @type {import("@replit/codemirror-vim")} - loaded on first use of a vim editor */
+/** @type {CodemirrorVim} - loaded on first use of a vim editor */
 let vimModule = null;
 
 function loadCursorLines()
@@ -71,10 +80,10 @@ export default class EditorTabCodemirror extends EditorBase
     #prefsCompartment = null;
     #prefsListener = null;
 
-    /** @type {import("../../api/opsserver.js").LinterDiag[]} */
+    /** @type {LinterDiag[]} */
     #externalDiags = [];
 
-    /** @type {import("../../api/opsserver.js").LinterDiag[]} */
+    /** @type {LinterDiag[]} */
     #editorDiags = [];
     #lastStoredLine = 0;
 
@@ -83,7 +92,7 @@ export default class EditorTabCodemirror extends EditorBase
     #helixStatusEle = document.createElement("div");
 
     /**
-     * @param {import("../editor.js").EditorOptions} options
+     * @param {EditorOptions} options
      * @param {boolean} [helix]
      * @param {boolean} [vim]
      */
@@ -210,7 +219,7 @@ export default class EditorTabCodemirror extends EditorBase
     }
 
     /**
-     * @param {import("@codemirror/view").ViewUpdate} update
+     * @param {ViewUpdate} update
      */
     #onEditorUpdate(update)
     {
@@ -225,7 +234,7 @@ export default class EditorTabCodemirror extends EditorBase
     }
 
     /**
-     * @param {import("@codemirror/view").ViewUpdate} update
+     * @param {ViewUpdate} update
      */
     #hasLintUpdate(update)
     {
@@ -239,7 +248,7 @@ export default class EditorTabCodemirror extends EditorBase
     }
 
     /**
-     * @param {import("@codemirror/state").EditorState} state
+     * @param {EditorStateType} state
      */
     #updateEditorDiags(state)
     {
@@ -269,7 +278,7 @@ export default class EditorTabCodemirror extends EditorBase
     }
 
     /**
-     * @param {import("../../api/opsserver.js").LinterDiag[]} arr
+     * @param {LinterDiag[]} arr
      * @param {boolean} [jumpToError]
      */
     setDiags(arr = [], jumpToError = true)
@@ -378,7 +387,7 @@ export default class EditorTabCodemirror extends EditorBase
 
     /**
      * statusline like helix's default: mode, name, modified | pending keys, selections, register, position
-     * @param {import("helix-cm6").HelixStatus} status
+     * @param {HelixStatus} status
      */
     #updateHelixStatus(status)
     {

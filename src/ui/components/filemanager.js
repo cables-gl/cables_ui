@@ -11,6 +11,8 @@ import { platform } from "../platform.js";
 import { UserSettings, userSettings } from "./usersettings.js";
 import DragNDrop from "./filemanager_dragdrop.js";
 
+/** @typedef {import("../core_extend_op.js").UiOp} UiOp */
+
 /** Manages the files/assets of the patch. */
 export default class FileManager
 {
@@ -107,7 +109,7 @@ export default class FileManager
 
     /**
      * @param {HTMLElement} portEle
-     * @param {import("../core_extend_op.js").UiOp} [op]
+     * @param {UiOp} [op]
      * @param {undefined} [previewEle]
      */
     setFilePort(portEle, op, previewEle)

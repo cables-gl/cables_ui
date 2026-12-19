@@ -13,6 +13,9 @@ import { logFilter } from "../utils/logfilter.js";
 import undo from "../utils/undo.js";
 import defaultOps from "../defaultops.js";
 
+/** @typedef {import("cables-shared-client").SerializedPatch} SerializedPatch */
+/** @typedef {import("cables-shared-client").ErrorReport} ErrorReport */
+
 export function bytesArrToBase64(arr)
 {
     const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; // base64 alphabet
@@ -53,7 +56,7 @@ export default class PatchSaveServer extends Events
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatch} patch
+     * @param {SerializedPatch} patch
      */
     setProject(patch)
     {
@@ -961,7 +964,7 @@ export default class PatchSaveServer extends Events
     createErrorReport(title)
     {
 
-        /** @type {import("cables-shared-client").ErrorReport} */
+        /** @type {ErrorReport} */
         const report = {};
         report.title = title;
         if (gui && gui.project && gui.project())report.patchTitle = gui.project().name;
@@ -1076,7 +1079,7 @@ export default class PatchSaveServer extends Events
     }
 
     /**
-     * @param {import("cables-shared-client").ErrorReport} report
+     * @param {ErrorReport} report
      */
     sendErrorReport(report, manualSend = true)
     {

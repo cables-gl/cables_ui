@@ -6,6 +6,9 @@ import { contextMenu } from "../elements/contextmenu.js";
 import { patchStructureQuery } from "./patchstructurequery.js";
 import { CmdPatch } from "../commands/cmd_patch.js";
 
+/** @typedef {import("./patchstructurequery.js").PatchStructureQueryOptions} PatchStructureQueryOptions */
+/** @typedef {import("cables-shared-client").SerializedPatch} SerializedPatch */
+
 /**
  * @typedef SubPatchContextMenuItem
  * @property {String} subPatchId
@@ -19,7 +22,7 @@ export default class PatchOutline extends Events
     {
         super();
 
-        /** @type {import("./patchstructurequery.js").PatchStructureQueryOptions} */
+        /** @type {PatchStructureQueryOptions} */
         this.queryOptions = {
             "include": {
                 "bookmarks": true,
@@ -79,7 +82,7 @@ export default class PatchOutline extends Events
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatch} p
+     * @param {SerializedPatch} p
      */
     deserialize(p)
     {

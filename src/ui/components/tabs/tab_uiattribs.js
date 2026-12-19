@@ -3,6 +3,8 @@ import { utils } from "cables";
 import { gui } from "../../gui.js";
 import { editorSession } from "../../elements/tabpanel/editor_session.js";
 
+/** @typedef {import("../../elements/tabpanel/tabpanel.js").default} TabPanel */
+
 /** Debug tab that shows the uiAttribs of the selected op. */
 export default class OpWatchUiAttribs extends Events
 {
@@ -13,7 +15,7 @@ export default class OpWatchUiAttribs extends Events
     #op = null;
 
     /**
-     * @param {import("../../elements/tabpanel/tabpanel.js").default} tabs
+     * @param {TabPanel} tabs
      */
     constructor(tabs)
     {

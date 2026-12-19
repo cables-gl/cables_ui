@@ -36,6 +36,10 @@ import GlPortCursor from "./glportcursor.js";
 import { KeyNav } from "./keynav.js";
 import PatchRenderer from "../components/patchrenderer.js";
 
+/** @typedef {import("../components/patchview.js").GotoOpOptions} GotoOpOptions */
+/** @typedef {import("cables-shared-client").SerializedPatchUi} SerializedPatchUi */
+/** @typedef {import("cables-shared-client").SerializedPatch} SerializedPatch */
+
 /** @typedef {import("../socketcluster/sc_client.js").ScClientPayload} ScClientPayload */
 
 let idleSoon = null;
@@ -80,7 +84,7 @@ export default class GlPatch extends PatchRenderer
     isAnimated = false;
     #numSelectedGlOps = 0;
 
-    /** @type {import("../gldraw/glrect.js").default} */
+    /** @type {GlRect} */
     hoverResizeRect = null;
     _mouseLeaveButtons = 0;
 
@@ -1164,7 +1168,7 @@ export default class GlPatch extends PatchRenderer
 
     /**
      * @param {string} opid
-     * @param {import("../components/patchview.js").GotoOpOptions} options
+     * @param {GotoOpOptions} options
      */
     gotoOp(opid, options = {})
     {
@@ -2310,7 +2314,7 @@ export default class GlPatch extends PatchRenderer
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatchUi} dataUi
+     * @param {SerializedPatchUi} dataUi
      */
     serialize(dataUi)
     {
@@ -2318,7 +2322,7 @@ export default class GlPatch extends PatchRenderer
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatch} proj
+     * @param {SerializedPatch} proj
      */
     setProject(proj)
     {

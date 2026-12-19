@@ -5,18 +5,20 @@ import SuggestionDialog from "./suggestiondialog.js";
 import { getConverters } from "./converterops.js";
 import { UiOp } from "../core_extend_op.js";
 
+/** @typedef {import("./suggestiondialog.js").SuggestionItem} SuggestionItem */
+
 /** Shows suggestions for linking a port. */
 export default class SuggestPortDialog
 {
 
-    /** @type {import("./suggestiondialog.js").SuggestionItem[]} */
+    /** @type {SuggestionItem[]} */
     #suggestions = [];
 
     /**
      * @callback  SuggestCallBack
      * @param {Port} port
      * @param {String} op
-     * @param {import("./suggestiondialog.js").SuggestionItem} item
+     * @param {SuggestionItem} item
      * @param {boolean} useConverter
      * @returns {void}
      */

@@ -18,6 +18,9 @@ import { getConverters } from "./components/converterops.js";
 import { UiPort } from "./core_extend_port.js";
 import GlPatch from "./glpatch/glpatch.js";
 
+/** @typedef {import("cables").Patch<any>} PatchAny */
+/** @typedef {import("cables/src/core/core_op.js").OpInstanceId} OpInstanceId */
+
 CABLES.OpUnLinkTempReLinkP1 = null;
 CABLES.OpUnLinkTempReLinkP2 = null;
 
@@ -38,7 +41,7 @@ class UiOp extends Op
     deleted = false;
 
     /**
-     * @param {import("cables").Patch<any>} patch
+     * @param {PatchAny} patch
      * @param {string} objName
      */
     constructor(patch, objName, id = null)
@@ -899,7 +902,7 @@ class UiOp extends Op
 
     /**
      * @param {string} name
-     * @param {import("cables/src/core/core_op.js").OpInstanceId} _opid
+     * @param {OpInstanceId} _opid
      * @param {boolean} [center]
      */
     getPortPosX(name, _opid, center)

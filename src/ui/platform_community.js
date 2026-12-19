@@ -1,12 +1,14 @@
 import { gui } from "./gui.js";
 import { Platform } from "./platform.js";
 
+/** @typedef {import("./platform.js").PlatformConfig} PlatformConfig */
+
 /** Platform implementation for the community version (https://cables.gl). */
 export default class PlatformCommunity extends Platform
 {
 
     /**
-     * @param {import("./platform.js").PlatformConfig} cfg
+     * @param {PlatformConfig} cfg
      */
     constructor(cfg)
     {

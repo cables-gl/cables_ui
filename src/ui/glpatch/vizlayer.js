@@ -6,6 +6,8 @@ import { UserSettings, userSettings } from "../components/usersettings.js";
 import GlPatch from "./glpatch.js";
 import { UiOp } from "../core_extend_op.js";
 
+/** @typedef {import("../api/opsserver.js").LinterDiag} LinterDiag */
+
 /**
  * @typedef VizLayerOptions
  * @property {number} x
@@ -37,7 +39,7 @@ import { UiOp } from "../core_extend_op.js";
  * @property {boolean} wrap
  * @property {number} scroll
  * @property {string} syntax
- * @property {import("../api/opsserver.js").LinterDiag[]} diagnostics
+ * @property {LinterDiag[]} diagnostics
  * @property {Object} highlightLines
  */
 

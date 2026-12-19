@@ -79,6 +79,11 @@ import TabThreeDebug from "./components/tabs/tab_threedebug.js";
 import SpreadSheetTab from "./components/tabs/tab_spreadsheet.js";
 import StandaloneExport from "./components/tabs/tab_standaloneexport.js";
 
+/** @typedef {import("./theme.js").CablesTheme} CablesTheme */
+/** @typedef {import("./api/opsserver.js").User} User */
+/** @typedef {import("cables-shared-client").SerializedPatch} SerializedPatch */
+/** @typedef {import("./elements/canvasoverlays/transformgizmo.js").GizmoParams} GizmoParams */
+
 /**
  * @type {Gui}
  */
@@ -186,7 +191,7 @@ export default class Gui extends Events
 
         this._log = new Logger("gui");
 
-        this.theme = /** @type {import("./theme.js").CablesTheme} */ (/** @type {unknown} */ (defaultTheme));
+        this.theme = /** @type {CablesTheme} */ (/** @type {unknown} */ (defaultTheme));
 
         /** @type {UserSettings} */
         this.userSettings = userSettings;
@@ -302,7 +307,7 @@ export default class Gui extends Events
 
         this.metaOpParams = new MetaOpParams(this.metaTabs);
 
-        /** @type {import("./api/opsserver.js").User} */
+        /** @type {User} */
         this.user = null;
         this.onSaveProject = null;
         this.lastNotIdle = now();
@@ -327,7 +332,7 @@ export default class Gui extends Events
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatch} p
+     * @param {SerializedPatch} p
      */
     setProject(p)
     {
@@ -2244,7 +2249,7 @@ export default class Gui extends Events
     }
 
     /**
-     * @param {import("./elements/canvasoverlays/transformgizmo.js").GizmoParams|null} params
+     * @param {GizmoParams|null} params
      * @param {number} [idx]
      */
     setTransformGizmo(params, idx)
@@ -2410,7 +2415,7 @@ export default class Gui extends Events
     }
 
     /**
-     * @param {import("./theme.js").CablesTheme} theme
+     * @param {CablesTheme} theme
      */
     setTheme(theme)
     {
@@ -2420,7 +2425,7 @@ export default class Gui extends Events
     init()
     {
 
-        this.setTheme(/** @type {import("./theme.js").CablesTheme} */ (/** @type {unknown} */ (structuredClone(defaultTheme))));
+        this.setTheme(/** @type {CablesTheme} */ (/** @type {unknown} */ (structuredClone(defaultTheme))));
 
         if (window.localStorage.getItem("cables_theme") && window.localStorage.getItem("cables_theme") != "null" && window.localStorage.getItem("cables_theme") != "undefined")
         {

@@ -27,6 +27,10 @@ import GlPatch from "../glpatch/glpatch.js";
 import { UiOp } from "../core_extend_op.js";
 import GlPort from "../glpatch/glport.js";
 
+/** @typedef {import("cables/src/core/core_patch.js").OpUiAttribs} OpUiAttribs */
+/** @typedef {import("cables/src/core/core_op.js").OpUiAttribs} OpUiAttribsType */
+/** @typedef {import("./suggestiondialog.js").SuggestionItem} SuggestionItem */
+
 /**
  * @typedef AddOpOptions
  * @property {string} [subPatch]
@@ -36,7 +40,7 @@ import GlPort from "../glpatch/glport.js";
  * @property {UiOp} [linkNewOpToOp]
  * @property {boolean} [linkOnlyFirstPort]
  * @property {AddOpCallback} [onOpAdd]
- * @property {import("cables/src/core/core_patch.js").OpUiAttribs} [uiAttribs]
+ * @property {OpUiAttribs} [uiAttribs]
  */
 
 /**
@@ -621,7 +625,7 @@ export default class PatchView extends Events
 
         const opname = ops[0];
 
-        /** @type {import("cables/src/core/core_op.js").OpUiAttribs} */
+        /** @type {OpUiAttribsType} */
         const uiAttr = { "subPatch": this.getCurrentSubPatch() };
 
         let coordArr = this._patchRenderer.screenToPatchCoord(150, 150);
@@ -3246,7 +3250,7 @@ export default class PatchView extends Events
         const mouseEvent =/** @type {MouseEvent} */ ({ "clientX": 400, "clientY": 400 });
         let showConv = true;
 
-        /** @type {import("./suggestiondialog.js").SuggestionItem[]} */
+        /** @type {SuggestionItem[]} */
         const suggestions = [
             {
                 "cb": () => { gui.patchView.suggestionBetweenTwoOps(op2, op1); },
@@ -3289,7 +3293,7 @@ export default class PatchView extends Events
 
             const p = suggestions[id].p;
 
-            /** @type {import("./suggestiondialog.js").SuggestionItem[]} */
+            /** @type {SuggestionItem[]} */
             const sugIn =
                 [{
                     "cb": () => { gui.patchView.suggestionBetweenTwoOps(op2, op1); },

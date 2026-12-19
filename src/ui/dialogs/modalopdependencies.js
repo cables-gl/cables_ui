@@ -4,6 +4,8 @@ import { gui } from "../gui.js";
 import OpDependencyTabPanel from "../elements/tabpanel/opdependencytabpanel.js";
 import OpDependencyTab from "../components/tabs/tab_opdependency.js";
 
+/** @typedef {import("./modaldialog.js").ModalDialogOptions} ModalDialogOptions */
+
 /** @typedef {import("cables-shared-client").OpDoc} OpDoc */
 
 export default class ModalOpDependencies
@@ -31,7 +33,7 @@ export default class ModalOpDependencies
         this.#opDoc = opDoc;
         this.#canEdit = gui.serverOps.canEditOp(gui.user, this.#opDoc.name);
 
-        /** @type {import("./modaldialog.js").ModalDialogOptions} */
+        /** @type {ModalDialogOptions} */
         const modalOptions = {
             "title": "Add dependency for " + this.#opDoc.name,
             "html": this.getHtml(),

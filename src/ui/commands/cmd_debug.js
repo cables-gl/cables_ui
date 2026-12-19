@@ -20,13 +20,15 @@ import GlTimelineDebugTab from "../components/tabs/tab_debugtimeline.js";
 import TabThreeDebug from "../components/tabs/tab_threedebug.js";
 import TestsTab from "../components/tabs/tab_tests.js";
 
+/** @typedef {import("./commands.js").CommandObject} CommandObject */
+
 const log = new Logger("CMD DEBUG");
 export { CmdDebug };
 
 class CmdDebug
 {
 
-    /** @type {import("./commands.js").CommandObject[]} */
+    /** @type {CommandObject[]} */
     static get commands()
     {
 

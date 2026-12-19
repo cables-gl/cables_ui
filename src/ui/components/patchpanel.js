@@ -6,6 +6,8 @@ import { platform } from "../platform.js";
 import { CmdUi } from "../commands/cmd_ui.js";
 import { CmdPatch } from "../commands/cmd_patch.js";
 
+/** @typedef {import("cables-shared-client").SerializedPatch} SerializedPatch */
+
 /** Default panel when clicking the patch background, shows the patch summary and tree view. */
 export default class PatchPanel extends Events
 {
@@ -18,7 +20,7 @@ export default class PatchPanel extends Events
     }
 
     /**
-     * @param {import("cables-shared-client").SerializedPatch} obj
+     * @param {SerializedPatch} obj
      */
     deserialize(obj)
     {

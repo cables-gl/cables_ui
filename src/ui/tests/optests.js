@@ -5,6 +5,8 @@ import { UserSettings, userSettings } from "../components/usersettings.js";
 import { loadProject, TEST_SERVER } from "./opexamples.js";
 import TestRunner from "./testrunner.js";
 
+/** @typedef {import("./testrunner.js").TestResult} TestResult */
+
 const log = new Logger("optests");
 
 export const OP_TESTS_PATCHLIST_ID = "jRV_GF";
@@ -61,7 +63,7 @@ export function getTestPatches(listId, cb)
 
 /**
  * @param {string} projectId
- * @returns {Promise<import("./testrunner.js").TestResult>}
+ * @returns {Promise<TestResult>}
  */
 export async function runTestPatch(projectId)
 {
@@ -70,7 +72,7 @@ export async function runTestPatch(projectId)
 
 /**
  * @param {Patch} patch
- * @returns {Promise<import("./testrunner.js").TestResult>}
+ * @returns {Promise<TestResult>}
  */
 export function runLoadedPatchTests(patch)
 {

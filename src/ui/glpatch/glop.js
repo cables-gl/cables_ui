@@ -18,6 +18,9 @@ import GlLink from "./gllink.js";
 import SuggestionDialog from "../components/suggestiondialog.js";
 import OpDocs from "../components/opdocs.js";
 
+/** @typedef {import("cables/src/core/core_patch.js").OpUiAttribs} OpUiAttribs */
+/** @typedef {import("cables/src/core/core_op.js").OpUiAttribs} OpUiAttribsType */
+
 /** Renders an op on the patchfield ({@link GlPatch}). */
 export default class GlOp extends Events
 {
@@ -127,7 +130,7 @@ export default class GlOp extends Events
     /** @type {GlPort[]} */
     #glPorts = [];
 
-    /** @type {import("cables/src/core/core_patch.js").OpUiAttribs } */
+    /** @type {OpUiAttribs } */
     opUiAttribs = {};
 
     flowInView = false;
@@ -659,8 +662,8 @@ export default class GlOp extends Events
     }
 
     /**
-     * @param {import("cables/src/core/core_op.js").OpUiAttribs} newAttribs
-     * @param {import("cables/src/core/core_op.js").OpUiAttribs} attr
+     * @param {OpUiAttribsType} newAttribs
+     * @param {OpUiAttribsType} attr
      */
     setUiAttribs(newAttribs, attr)
     {
