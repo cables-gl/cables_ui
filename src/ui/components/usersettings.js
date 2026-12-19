@@ -121,6 +121,7 @@ export class UserSettings extends Events
         if (this.get(UserSettings.PREF_SNAPTOGRID) === null) this.set(UserSettings.PREF_SNAPTOGRID, false);
         if (this.get("checkOpCollisions") === null) this.set("checkOpCollisions", true);
         if (this.get("bgpreview") === null) this.set("bgpreview", true);
+        if (this.get(UserSettings.PREF_BGPREVIEW_MAX) === null) this.set(UserSettings.PREF_BGPREVIEW_MAX, true);
         if (this.get("idlemode") === null) this.set("idlemode", false);
         if (this.get("showTipps") === null) this.set("showTipps", true);
         if (this.get("overlaysShow") === null) this.set("overlaysShow", false);

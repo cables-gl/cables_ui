@@ -68,9 +68,7 @@ export default class TexturePreviewer
         }
         if (this._mode == MODE_CORNER)
         {
-            this._enabled = true;
             ele.byId("bgpreviewButtonsContainer").classList.remove("hidden");
-            ele.byId("bgpreview").classList.remove("hidden");
         }
 
     }
