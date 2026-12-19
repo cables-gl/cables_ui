@@ -203,7 +203,7 @@ export default class PatchView extends Events
     }
 
     /**
-     * @param {Op[]} ops
+     * @param {Array<Op|UiOp>} ops
      */
     serializeOpsForUndo(ops)
     {
