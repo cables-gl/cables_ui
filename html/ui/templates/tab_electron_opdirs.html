@@ -13,23 +13,36 @@
 
         <br/><br/>
         {{#if dirs}}
-            <div id="opdirtable">
+            <table id="opdirtable" >
                 {{#each dirs}}
-                <div class="row" style="position: relative;">
-                    <div class="dirheader" data-index="{{@key}}" style="width: calc(100% - 50px);">
-                        <a class="icon icon-folder icon-0_75x" data-dir="{{dir}}" onclick="CABLESUILOADER.talkerAPI.send('openDir', { 'dir': this.dataset.dir});" title="{{dir}}"></a>
-                        <!-- {{type}} -->
-                        <span class="dir">{{#if namespace}}{{namespace}}{{else}}{{dir}}{{/if}}</span> - {{numOps}} ops {{#if numUsedOps}}({{numUsedOps}} used){{/if}}
-                    </div>
-                    {{#if showOptions}}<a class="opdirthreedot" data-tt="more options" data-dir="{{dir}}" data-index="{{@index}}" style="position: absolute; right: 10px; top: 3px;"><span class="icon icon-three-dots"></span></a>{{/if}}
-                    <div class="ops" data-index="{{@key}}" style="margin-left: 40px;">
-                        {{#each ops}}
-                        <span class="icon icon-folder-input icon-0_75x moveop clickable" data-dir="{{../dir}}" data-opname="{{opName}}" data-opid="{{opId}}"></span>&nbsp;<a class="link manageop" data-opid="{{opId}}" data-opname="{{opName}}">{{opName}}</a><br/>
-                        {{/each}}
-                    </div>
-                </div>
+                    <tr class="dirheader">
+                        <td>
+                            <a class="icon icon-folder icon-0_75x" data-dir="{{dir}}" onclick="CABLESUILOADER.talkerAPI.send('openDir', { 'dir': this.dataset.dir});" title="{{dir}}"></a>
+                        </td>
+                        <td class="" data-index="{{@key}}">
+                            <span class="dir opdir-{{type}}">{{#if namespace}}{{namespace}}{{else}}{{dir}}{{/if}}</span>
+                        </td>
+
+                        <td>
+                        {{numOps}} ops
+                        </td>
+                        <td>
+                            {{#if numUsedOps}}({{numUsedOps}} used){{/if}}
+                        </td>
+                        <td>
+                        {{#if showOptions}}<a class="opdirthreedot" data-tt="more options" data-dir="{{dir}}" data-index="{{@index}}" ><span class="icon icon-three-dots"></span></a>{{/if}}
+                        </td>
+                    </tr>
+                    <tr>
+                    <td></td>
+                        <td class="ops" data-index="{{@key}}" >
+                            {{#each ops}}
+                            <span class="icon icon-folder-input icon-0_75x moveop clickable" data-dir="{{../dir}}" data-opname="{{opName}}" data-opid="{{opId}}"></span>&nbsp;<a class="link manageop" data-opid="{{opId}}" data-opname="{{opName}}">{{opName}}</a><br/>
+                            {{/each}}
+                        </td>
+                    </tr>
                 {{/each}}
-            </div>
+            </table>
         {{/if}}
     </div>
 
