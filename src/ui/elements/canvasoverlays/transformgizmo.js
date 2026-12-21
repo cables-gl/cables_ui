@@ -16,6 +16,23 @@ import undo from "../../utils/undo.js";
  * @property {Port} [scaleY]
  * @property {Port} [scaleZ]
  * @property {Port} [scale] single value without axis: scale, size, radius...
+ * @property {string} [mode]
+ * @property {number} [x]
+ * @property {number} [y]
+ * @property {number} [scaleHandleX]
+ * @property {number} [scaleHandleY]
+ * @property {number} [xx]
+ * @property {number} [xy]
+ * @property {number} [yx]
+ * @property {number} [yy]
+ * @property {number} [zx]
+ * @property {number} [zy]
+ * @property {vec3} [coord]
+ * @property {vec3} [coordX]
+ * @property {vec3} [coordY]
+ * @property {vec3} [coordZ]
+ * @property {number} [dist]
+ * @property {Array<Array<{x: number, y: number, front: boolean}>>} [rings]
  */
 
 const AXES = ["X", "Y", "Z"];
