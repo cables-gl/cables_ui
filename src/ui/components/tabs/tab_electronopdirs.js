@@ -63,10 +63,11 @@ export default class ElectronOpDirs
                 const opDirTable = ele.byId("opdirtable");
                 if (opDirTable)
                 {
-                    const rows = opDirTable.querySelectorAll(".row .dirheader");
+                    const rows = opDirTable.querySelectorAll(".dirheader .dir");
+                    console.log("rows", rows);
                     rows.forEach((row, i) =>
                     {
-                        const childEle = opDirTable.querySelector(".row .ops[data-index='" + i + "']");
+                        const childEle = opDirTable.querySelector(".ops[data-index='" + i + "']");
                         Collapsable.setup(row, childEle, true);
                     });
                 }

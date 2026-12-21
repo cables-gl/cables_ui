@@ -188,7 +188,7 @@ export default class ServerOps
             gui.opSelect().prepare();
         });
 
-        CABLESUILOADER.preload.opDocsAll.opDocs.forEach((newOp) =>
+        CABLESUILOADER.preload.opDocsAll.opDocs.forEach((/** @type {OpDoc} */ newOp) =>
         {
             this.#opDocs.push(newOp);
         });
@@ -631,6 +631,11 @@ export default class ServerOps
         });
     }
 
+    /**
+     * @param {string} opName
+     * @param {string} libName
+     * @param {Function} [next]
+     */
     removeOpLib(opName, libName, next)
     {
         const modal = new ModalDialog({
@@ -2391,7 +2396,7 @@ export default class ServerOps
     }
 
     /**
-     * @param {SerializedOp} op
+     * @param {SerializedOp||Op<any>} op
      */
     getOpIdentifier(op)
     {
