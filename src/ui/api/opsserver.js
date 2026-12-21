@@ -22,6 +22,7 @@ import ModalOpNotFound from "../dialogs/modalopnotfound.js";
 
 /** @typedef {import("cables-shared-client").activityFeed} ActivityFeed */
 /** @typedef {import("cables-shared-client").ApiError} ApiError */
+/** @typedef {import("cables-shared-client").OpDependency} OpDependency */
 /** @typedef {import("cables-shared-client").OpDoc} OpDoc */
 /** @typedef {import("cables/src/core/core_op.js").OpName} OpName */
 /** @typedef {import("cables-shared-client").OpCredit} OpCredit */
