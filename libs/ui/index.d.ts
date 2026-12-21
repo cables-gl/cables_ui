@@ -5,6 +5,7 @@ declare global {
 
     const CABLESUILOADER:any
     var CABLES:any
+    const Ops:any
     const gui:Gui
     const logStartup:typeof Function
     const incrementStartup:typeof Function
