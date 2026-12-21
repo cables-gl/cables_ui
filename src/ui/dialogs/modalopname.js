@@ -30,7 +30,7 @@ import defaultOps from "../defaultops.js";
  * @callback ModalOpNameCallback
  * @param {String} newNamespace
  * @param {String} newName
- * @param {{openEditor?:boolean,replace?: boolean}} callbackOptions
+ * @param {{openEditor?: boolean, replace?: boolean, opTargetDir?: string}} callbackOptions
  */
 
 /**
