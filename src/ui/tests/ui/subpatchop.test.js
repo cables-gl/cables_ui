@@ -478,7 +478,7 @@ export default function (t)
         it("calls back right away when the subpatch has ops", () =>
         {
             let called = false;
-            subPatchOpUtil.onSubPatchLoaded(0, () => { called = true; });
+            subPatchOpUtil.onSubPatchLoaded("0", () => { called = true; });
             t.expect(called).to.equal(true);
         });
 
