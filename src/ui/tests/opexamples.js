@@ -1,4 +1,6 @@
 import { TalkerAPI } from "cables-shared-client";
+import { Patch } from "cables";
+import undo from "../utils/undo.js";
 import { gui } from "../gui.js";
 import { platform } from "../platform.js";
 import namespace from "../namespaceutils.js";
@@ -44,6 +46,22 @@ export function getOpExamples()
 export async function runOpExample(projectId)
 {
     return new TestRunner().runProject(await loadProject(projectId, TEST_SERVER));
+}
+
+/**
+ * replaces the ops of the current patch with the ops of a test patch, the project itself (name, file) stays the same
+ * @param {string} projectId
+ */
+export async function loadProjectIntoPatch(projectId)
+{
+    const project = await loadProject(projectId, TEST_SERVER);
+    const patch = gui.corePatch();
+
+    undo.pause();
+    patch.clear();
+    gui.patchView.setCurrentSubPatch(Patch.DEFAULT_SUBPATCHID);
+    patch.deSerialize(project);
+    undo.resume();
 }
 
 /**

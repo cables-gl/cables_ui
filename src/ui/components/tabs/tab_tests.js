@@ -5,6 +5,8 @@ import { editorSession } from "../../elements/tabpanel/editor_session.js";
 import { sendTestResults } from "../../tests/optests.js";
 import { TEST_SOURCES } from "../../tests/testsources.js";
 import { gui } from "../../gui.js";
+import { platform } from "../../platform.js";
+import { loadProjectIntoPatch } from "../../tests/opexamples.js";
 
 /** @typedef {import("../../tests/testsources.js").TestSource} TestSource */
 /** @typedef {import("../../tests/testsources.js").TestEntry} TestEntry */
@@ -387,6 +389,18 @@ export default class TestsTab
             linkEle.innerText = example.id;
             ele.clickable(linkEle, () => { window.open(example.url, "_blank"); });
             testEle.append(" (", linkEle, ")");
+
+            if (platform.isElectron())
+            {
+                const loadEle = document.createElement("a");
+                loadEle.classList.add("link");
+                loadEle.innerText = "load";
+                ele.clickable(loadEle, () =>
+                {
+                    loadProjectIntoPatch(example.id).catch((e) => { this.#log.warn("could not load", example.id, e.message); });
+                });
+                testEle.append(" ", loadEle);
+            }
         }
 
         const rowEle = createRow("testsPatchRow", displayState, testEle, testCases ? [numPassed, numFailed, numKnownBugs] : null);
@@ -404,10 +418,10 @@ export default class TestsTab
 
                 let name = testCase.name;
                 if (!testCase.done) name += ", not finished";
-                bodyEle.appendChild(createRow("testsCaseRow", caseState, name, [testCase.numPassed, testCase.numFailed, caseKnownBugs]));
+                bodyEle.appendChild(createRow("testsCaseRow", caseState, opLink(name, testCase.opId), [testCase.numPassed, testCase.numFailed, caseKnownBugs]));
 
-                for (let j = 0; j < testCase.failed.length; j++) bodyEle.appendChild(createDetailRow("testsAssertFail", testCase.failed[j]));
-                for (let j = 0; j < (testCase.knownBugs || []).length; j++) bodyEle.appendChild(createDetailRow("testsAssertKnownBug", testCase.knownBugs[j]));
+                for (let j = 0; j < testCase.failed.length; j++) bodyEle.appendChild(createDetailRow("testsAssertFail", opLink(testCase.failed[j], testCase.failedOpIds?.[j])));
+                for (let j = 0; j < (testCase.knownBugs || []).length; j++) bodyEle.appendChild(createDetailRow("testsAssertKnownBug", opLink(testCase.knownBugs[j], testCase.knownBugOpIds?.[j])));
             }
         }
 
@@ -462,6 +476,25 @@ function countKnownBugs(testCases)
     if (!testCases) return num;
     for (let i = 0; i < testCases.length; i++) num += testCases[i].numKnownBugs || 0;
     return num;
+}
+
+/**
+ * runs of other patches delete their ops afterwards, only ops still in the patch can be jumped to
+ * @param {string} text
+ * @param {string} [opId]
+ * @returns {string|HTMLElement}
+ */
+function opLink(text, opId)
+{
+    if (!opId || !gui.corePatch().getOpById(opId)) return text;
+    const buttonEle = document.createElement("a");
+    buttonEle.classList.add("iconbutton");
+    buttonEle.innerHTML = "<span class=\"icon icon-op\"></span>";
+    ele.clickable(buttonEle, () => { gui.patchView.gotoOp(opId); });
+
+    const spanEle = document.createElement("span");
+    spanEle.append(buttonEle, " ", text);
+    return spanEle;
 }
 
 /**

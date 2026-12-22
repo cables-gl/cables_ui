@@ -31,13 +31,16 @@ const IGNORE_ERRORS = ["multimainloop", ASSERT_ERROR_ID, "invalidjson"];
 
 /**
  * @typedef TestCaseResult
+ * @property {string} [opId] id of the TestCase op
  * @property {string} name
  * @property {boolean} done
  * @property {number} numPassed
  * @property {number} numFailed
  * @property {number} numKnownBugs
  * @property {string[]} failed
+ * @property {string[]} [failedOpIds] assert op ids, same order as failed
  * @property {string[]} knownBugs
+ * @property {string[]} [knownBugOpIds] assert op ids, same order as knownBugs
  */
 
 /**
@@ -277,7 +280,7 @@ export default class TestRunner
         for (let i = 0; i < caseIds.length; i++)
         {
             const testCase = this.#cases[caseIds[i]];
-            byId[caseIds[i]] = { "name": testCase.name || caseIds[i], "done": testCase.done, "numPassed": 0, "numFailed": 0, "numKnownBugs": 0, "failed": [], "knownBugs": [] };
+            byId[caseIds[i]] = { "opId": caseIds[i], "name": testCase.name || caseIds[i], "done": testCase.done, "numPassed": 0, "numFailed": 0, "numKnownBugs": 0, "failed": [], "failedOpIds": [], "knownBugs": [], "knownBugOpIds": [] };
         }
 
         const assertIds = Object.keys(this.#asserts);
@@ -285,12 +288,13 @@ export default class TestRunner
         {
             const entry = this.#asserts[assertIds[i]];
             const caseId = entry.caseId || "none";
-            if (!byId[caseId]) byId[caseId] = { "name": "asserts outside of a TestCase", "done": true, "numPassed": 0, "numFailed": 0, "numKnownBugs": 0, "failed": [], "knownBugs": [] };
+            if (!byId[caseId]) byId[caseId] = { "name": "asserts outside of a TestCase", "done": true, "numPassed": 0, "numFailed": 0, "numKnownBugs": 0, "failed": [], "failedOpIds": [], "knownBugs": [], "knownBugOpIds": [] };
 
             if (entry.result.knownBug && !entry.result.passed)
             {
                 byId[caseId].numKnownBugs++;
                 byId[caseId].knownBugs.push(assertErrorText(entry.result));
+                byId[caseId].knownBugOpIds.push(entry.result.opId);
             }
             else if (!isFailure(entry.result))
             {
@@ -300,6 +304,7 @@ export default class TestRunner
             {
                 byId[caseId].numFailed++;
                 byId[caseId].failed.push(assertErrorText(entry.result));
+                byId[caseId].failedOpIds.push(entry.result.opId);
             }
         }
         return Object.values(byId);

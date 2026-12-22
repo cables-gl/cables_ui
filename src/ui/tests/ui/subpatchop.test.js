@@ -477,8 +477,13 @@ export default function (t)
     {
         it("calls back right away when the subpatch has ops", () =>
         {
+            const subId = "test_" + Date.now();
+            const op = t.gui.corePatch().addOp("Ops.Math.Sum", { "subPatch": subId });
+            createdOps.push(op.id);
+
             let called = false;
-            subPatchOpUtil.onSubPatchLoaded("0", () => { called = true; });
+            subPatchOpUtil.onSubPatchLoaded(subId, () => { called = true; });
+            cleanUp();
             t.expect(called).to.equal(true);
         });
 
