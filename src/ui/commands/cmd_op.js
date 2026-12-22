@@ -94,6 +94,12 @@ class CmdOps
             "frontendOption": "hasOpDirectories"
         },
         {
+            "cmd": "Open op documentation",
+            "func": CmdOps.openOpDocs,
+            "category": "op",
+            "icon": "op"
+        },
+        {
             "cmd": "Copy op names to clipboard",
             "func": CmdOps.copyNameClipboard,
             "category": "op",
@@ -146,6 +152,12 @@ class CmdOps
         navigator.clipboard.writeText(str);
         notify("copied " + selops.length + " op names to clipboard ", null, { "force": true });
 
+    }
+
+    static openOpDocs()
+    {
+        const selops = gui.patchView.getSelectedOps();
+        if (selops.length > 0) window.open(platform.getCablesDocsUrl() + "/op/" + selops[0].objName);
     }
 
     static showDiff()
