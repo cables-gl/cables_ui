@@ -15,8 +15,8 @@ const LOAD_TIMEOUT = 20000;
 const FRAMES_TIMEOUT = 10000;
 const DONE_TIMEOUT = 20000;
 
-// failing asserts are reported by their events, the others are errors ops show on purpose (ParseObject with malformed json tests)
-const IGNORE_ERRORS = ["multimainloop", ASSERT_ERROR_ID, "invalidjson"];
+// failing asserts are reported by their events, the others are errors ops show on purpose (ParseObject with malformed json tests, standalone ops on the web)
+const IGNORE_ERRORS = ["multimainloop", ASSERT_ERROR_ID, "invalidjson", "notstandalone"];
 
 /**
  * @typedef AssertResult
