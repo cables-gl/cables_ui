@@ -593,7 +593,7 @@ export default class PatchView extends Events
 
     clearPatch()
     {
-        this._patchRenderer.dispose();
+        // this._patchRenderer.dispose();
         this._p.clear();
     }
 
