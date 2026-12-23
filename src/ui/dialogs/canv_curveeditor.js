@@ -32,7 +32,7 @@ export class CurveEditor extends CanvasPointEditor
 
     updateOpenerBackground()
     {
-        this.openerEle.style.background = CurveEditor.getCssGradientString(this.keys);
+        if (this.openerEle) this.openerEle.style.background = CurveEditor.getCssGradientString(this.keys);
     }
 
     /**

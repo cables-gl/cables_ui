@@ -98,7 +98,7 @@ export default class CanvasPointEditor extends Events
 
     updateOpenerBackground()
     {
-        this.openerEle.style.background = "red";
+        if (this.openerEle) this.openerEle.style.background = "red";
     }
 
     get id() { return this.#id; }

@@ -66,7 +66,7 @@ export class GradientEditor extends CanvasPointEditor
 
     updateOpenerBackground()
     {
-        this.openerEle.style.background = GradientEditor.getCssGradientString(this.keys);
+        if (this.openerEle) this.openerEle.style.background = GradientEditor.getCssGradientString(this.keys);
     }
 
     /**

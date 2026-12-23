@@ -1786,7 +1786,9 @@ export default class Gui extends Events
                     ParamInputListeners.OpenParamStringEditor(selectedOpId, port.name, null, true);
                 if (port.uiAttribs.display === "gradient")
                 {
-                    const editor = new GradientEditor(selectedOpId, port.name, { "openerEle": ele.byClass("gradienteditbutton") });
+                    const portIdx = selectedOp[0].portsIn.indexOf(port);
+                    const openerEle = document.querySelector("[id^=\"watchgradient_in_" + portIdx + "_\"]");
+                    const editor = new GradientEditor(selectedOpId, port.name, { "openerEle": openerEle });
                     editor.show();
                 }
             }
