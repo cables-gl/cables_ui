@@ -520,6 +520,7 @@ export default class GlCable
      */
     setPosition(x, y, x2, y2, dirIn = null, dirOut = null)
     {
+        if (this.#disposed) return;
         const dirChanged = !GlCable.#sameDir(this.#dirIn, dirIn) || !GlCable.#sameDir(this.#dirOut, dirOut);
         if (!dirChanged && !(this.#x != x || this.#y != y || this.#x2 != x2 || this.#y2 != y2)) return;
 
