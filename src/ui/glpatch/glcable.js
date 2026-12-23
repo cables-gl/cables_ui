@@ -55,6 +55,7 @@ export default class GlCable
 
     /** @type {GlSplineDrawer} */
     #splineDrawer = null;
+    #themeListener = null;
 
     /**
      * @param {GlPatch} glPatch
@@ -98,7 +99,7 @@ export default class GlCable
             this.#unHover();
         });
 
-        gui.on(Gui.EVENT_THEMECHANGED, () =>
+        this.#themeListener = gui.on(Gui.EVENT_THEMECHANGED, () =>
         {
             this._oldx = this._oldy = this._oldx2 = this._oldy2 = 0;
             this.#buttonSize = gui.theme.patch.cableButtonSize || 17;
@@ -254,6 +255,7 @@ export default class GlCable
     dispose()
     {
         this.#disposed = true;
+        this.#themeListener.remove();
 
         this.#splineDrawer.setSplineColor(this.#splineIdx, [0, 0, 0, 1]);
         this.#buttonRect.setColor(0, 0, 0, 1);
