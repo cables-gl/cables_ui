@@ -1,12 +1,15 @@
-import { TalkerAPI } from "cables-shared-client";
+import { TalkerAPI, Logger } from "cables-shared-client";
 import { Patch } from "cables";
 import undo from "../utils/undo.js";
 import { gui } from "../gui.js";
 import { platform } from "../platform.js";
 import namespace from "../namespaceutils.js";
+import ModalDialog from "../dialogs/modaldialog.js";
 import TestRunner from "./testrunner.js";
 
 /** @typedef {import("./testrunner.js").TestResult} TestResult */
+
+const log = new Logger("opexamples");
 
 // example and op test patches are always loaded from the dev server
 export const TEST_SERVER = { "serverUrl": "https://dev.cables.gl", "assetUrl": "https://devsandbox.cables.gl" };
@@ -50,6 +53,7 @@ export async function runOpExample(projectId)
 
 /**
  * replaces the ops of the current patch with the ops of a test patch, the project itself (name, file) stays the same
+ * asks for confirmation first, marks the project as unsaved and adds an undo step to restore the previous ops
  * @param {string} projectId
  */
 export async function loadProjectIntoPatch(projectId)
@@ -57,11 +61,49 @@ export async function loadProjectIntoPatch(projectId)
     const project = await loadProject(projectId, TEST_SERVER);
     const patch = gui.corePatch();
 
-    undo.pause();
-    patch.clear();
-    gui.patchView.setCurrentSubPatch(Patch.DEFAULT_SUBPATCHID);
-    patch.deSerialize(project);
-    undo.resume();
+    const modal = new ModalDialog({
+        "choice": true,
+        "warning": true,
+        "title": "Load example patch",
+        "text": "This replaces all ops of the current patch with the ops of the example patch. The project itself (name, file) stays the same. The previous ops can be restored with undo."
+    });
+
+    modal.on("onSubmit", () =>
+    {
+        try
+        {
+            const oldPatch = patch.serialize({ "asObject": true });
+
+            const applyPatch = (ser) =>
+            {
+                const wasPaused = undo.paused();
+                undo.pause();
+                try
+                {
+                    patch.clear();
+                    gui.patchView.setCurrentSubPatch(Patch.DEFAULT_SUBPATCHID);
+                    patch.deSerialize(structuredClone(ser));
+                }
+                finally
+                {
+                    if (!wasPaused) undo.resume();
+                }
+                gui.savedState.setUnSaved("loadProjectIntoPatch", 0);
+            };
+
+            applyPatch(project);
+
+            undo.add({
+                "title": "load example patch",
+                "undo": () => { applyPatch(oldPatch); },
+                "redo": () => { applyPatch(project); }
+            });
+        }
+        catch (e)
+        {
+            log.warn("could not load example patch", projectId, e);
+        }
+    });
 }
 
 /**

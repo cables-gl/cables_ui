@@ -594,7 +594,35 @@ export default class PatchView extends Events
     clearPatch()
     {
         // this._patchRenderer.dispose();
-        this._p.clear();
+        const ser = this._p.serialize({ "asObject": true });
+
+        const wasPaused = undo.paused();
+        undo.pause();
+        try
+        {
+            this._p.clear();
+        }
+        finally
+        {
+            if (!wasPaused) undo.resume();
+        }
+
+        // the clear runs while undo is paused, so the op/link listeners skip marking the project dirty
+        // and skip registering one undo step per deleted op/link
+        gui.savedState.setUnSaved("clearPatch", 0);
+
+        undo.add({
+            "title": "clear patch",
+            "undo": () =>
+            {
+                this._p.clear();
+                this._p.deSerialize(structuredClone(ser));
+            },
+            "redo": () =>
+            {
+                this._p.clear();
+            }
+        });
     }
 
     /**

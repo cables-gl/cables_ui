@@ -423,6 +423,7 @@ export default class GlOp extends Events
 
     getPosZ()
     {
+        if (!this.op) return gluiconfig.zPosOps;
         if (this.opUiAttribs.hasArea && !this.opUiAttribs.collapsable) return gluiconfig.zPosAreas;
         let z = gluiconfig.zPosOps;
         if ((this._resizableArea && this.opUiAttribs.collapsable) || this.#glPatch.isCollapsableAreaId(this.op.attribs.area)) z = gluiconfig.zPosOpsInAreas;
@@ -1118,6 +1119,7 @@ export default class GlOp extends Events
     dispose()
     {
         this._disposed = true;
+        this._links = {};
 
         if (this.#glRerouteDot) this.#glRerouteDot = this.#glRerouteDot.dispose();
         if (this.#glRectArea) this.#glRectArea = this.#glRectArea.dispose();
