@@ -8,6 +8,7 @@ import undo from "../utils/undo.js";
 import gluiconfig from "./gluiconfig.js";
 import GlPatch from "./glpatch.js";
 import defaultOps from "../defaultops.js";
+import namespace from "../namespaceutils.js";
 import Gui, { gui } from "../gui.js";
 import GlRect from "../gldraw/glrect.js";
 import GlTextWriter from "../gldraw/gltextwriter.js";
@@ -27,6 +28,8 @@ export default class GlOp extends Events
 
     static COLORINDICATOR_SPACING = 5;
     static COLORINDICATOR_WIDTH = 6;
+    static TITLE_ICON_SIZE = 23.66;
+    static TITLE_ICON_PADDING = 4;
 
     static EVENT_HOVER_START = "hoverStart";
     static EVENT_HOVER_END = "hoverEnd";
@@ -63,6 +66,9 @@ export default class GlOp extends Events
 
     /** @type {GlText} number of stacks in front of the title */
     #titleStacks = null;
+
+    /** @type {GlRect} */
+    #icon = null;
 
     /** @type {Boolean} */
     _needsUpdate = true;
@@ -775,6 +781,28 @@ export default class GlOp extends Events
     }
 
     /**
+     * @param {String} iconName name of an icon in the MSDF icon atlas
+     */
+    setIcon(iconName)
+    {
+        if (!this.#textWriter || !this.#glRectBg) return;
+        if (this.#icon) this.#icon = this.#icon.dispose();
+
+        this.#icon = this.#textWriter.createIconRect(iconName, {
+            "name": "icon",
+            "parent": this.#glRectBg,
+            "interactive": false
+        });
+        this.#icon.setSize(GlOp.TITLE_ICON_SIZE, GlOp.TITLE_ICON_SIZE);
+        const color = this.opUiAttribs.heatmapIntensity ? [1, 1, 1, 1] : this._OpNameSpaceColor || [0.8, 0.8, 0.8, 1];
+        this.#icon.setColor(color[0], color[1], color[2], 1);
+        this.#icon.visible = this.visible;
+        this.updateSize();
+        this.updatePosition();
+        this.#glPatch.needsRedraw = true;
+    }
+
+    /**
      * @param {string} [title]
      * @param {GlTextWriter} [textWriter]
      */
@@ -857,6 +885,8 @@ export default class GlOp extends Events
         {
             if (this._glTitle.text != String(title)) this._glTitle.text = String(title);
         }
+
+        if (!this.#icon && namespace.isTeamOp(this._objName)) this.setIcon("users");
 
         perf.finish();
         if (this.#op.isStacked) this.#updateStackTitle(false);
@@ -1133,6 +1163,7 @@ export default class GlOp extends Events
         if (this._glComment) this._glComment = this._glComment.dispose();
         if (this.#titleExt) this.#titleExt = this.#titleExt.dispose();
         if (this.#titleStacks) this.#titleStacks = this.#titleStacks.dispose();
+        if (this.#icon) this.#icon = this.#icon.dispose();
         // if (this._glRectRightHandle) this._glRectRightHandle = this._glRectRightHandle.dispose();
         if (this._resizableArea) this._resizableArea = this._resizableArea.dispose();
         if (this.#rectResize) this.#rectResize = this.#rectResize.dispose();
@@ -1366,6 +1397,7 @@ export default class GlOp extends Events
 
         if (this.#glRectSelectedBorder) this.#glRectSelectedBorder.setPosition(-gui.theme.patch.selectedOpBorderX / 2, -gui.theme.patch.selectedOpBorderY / 2, this._resizableArea ? gluiconfig.zOpSlot * 0.75 : gluiconfig.zPosSelectedOpsBorder - this.getPosZ());
 
+        if (this.#icon) this.#icon.setPosition(this._getIconPosition(), (this._height - this.#icon.h) / 2, gluiconfig.zOpLayerTitle);
         if (this.#titleStacks) this.#titleStacks.setPosition(gluiconfig.OpTitlePaddingLeftRight, 0, gluiconfig.zOpLayerTitle);
         if (this._glTitle) this._glTitle.setPosition(this._getTitlePosition(), 0, gluiconfig.zOpLayerTitle);
         if (this.#titleExt) this.#titleExt.setPosition(this._getTitleExtPosition(), 0, gluiconfig.zOpLayerTitle);
@@ -1391,6 +1423,7 @@ export default class GlOp extends Events
     {
         let w = 0;
         if (this.#titleStacks) w += this.#titleStacks.width;
+        if (this.#icon) w += this.#icon.w + GlOp.TITLE_ICON_PADDING;
         if (this.#titleExt) w += this.#titleExt.width + gluiconfig.OpTitlePaddingExtTitle;
         if (this._glTitle) w += this._glTitle.width;
 
@@ -1399,10 +1432,17 @@ export default class GlOp extends Events
         return w;
     }
 
-    _getTitlePosition()
+    _getIconPosition()
     {
         if (this.#titleStacks) return gluiconfig.OpTitlePaddingLeftRight + this.#titleStacks.width;
         return gluiconfig.OpTitlePaddingLeftRight;
+    }
+
+    _getTitlePosition()
+    {
+        let x = this._getIconPosition();
+        if (this.#icon) x += this.#icon.w + GlOp.TITLE_ICON_PADDING;
+        return x;
     }
 
     _getTitleExtPosition()
@@ -1465,6 +1505,7 @@ export default class GlOp extends Events
         if (this.#rectResize) this.#rectResize.visible = visi;
         if (this.#titleExt) this.#titleExt.visible = visi;
         if (this.#titleStacks) this.#titleStacks.visible = visi;
+        if (this.#icon) this.#icon.visible = visi;
         if (this._glTitle) this._glTitle.visible = visi;
         if (this._glComment) this._glComment.visible = visi;
 
@@ -1919,6 +1960,12 @@ export default class GlOp extends Events
     _updateColors()
     {
         if (!this.#glRectBg || !this._glTitle) return;
+
+        if (this.#icon)
+        {
+            const color = this.opUiAttribs.heatmapIntensity ? [1, 1, 1, 1] : this._OpNameSpaceColor || [0.8, 0.8, 0.8, 1];
+            this.#icon.setColor(color[0], color[1], color[2], 1);
+        }
 
         if (this.opUiAttribs.heatmapIntensity)
         {

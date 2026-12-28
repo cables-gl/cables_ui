@@ -1,0 +1,68 @@
+{
+  "type": "msdf",
+  "glyphSize": 128,
+  "pxrange": 12,
+  "pages": [
+    {
+      "file": "icons-0.png",
+      "width": 512,
+      "height": 256
+    }
+  ],
+  "icons": {
+    "alert-triangle": {
+      "page": 0,
+      "x": 1,
+      "y": 1,
+      "width": 128,
+      "height": 128,
+      "xadvance": 32,
+      "xoffset": 16,
+      "yoffset": 16,
+      "scale": 2,
+      "range": 6,
+      "bounds": [
+        0.736,
+        2.592,
+        31.264,
+        29.408
+      ]
+    },
+    "eye": {
+      "page": 0,
+      "x": 131,
+      "y": 1,
+      "width": 128,
+      "height": 128,
+      "xadvance": 32,
+      "xoffset": 16.003999999999998,
+      "yoffset": 16,
+      "scale": 2,
+      "range": 6,
+      "bounds": [
+        -0.008,
+        4,
+        32,
+        28
+      ]
+    },
+    "users": {
+      "page": 0,
+      "x": 261,
+      "y": 1,
+      "width": 128,
+      "height": 128,
+      "xadvance": 32,
+      "xoffset": 16,
+      "yoffset": 16.008,
+      "scale": 2,
+      "range": 6,
+      "bounds": [
+        0,
+        2.656,
+        32,
+        29.328000000000003
+      ]
+    }
+  }
+}
