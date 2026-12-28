@@ -29,7 +29,8 @@ export default class GlOp extends Events
     static COLORINDICATOR_SPACING = 5;
     static COLORINDICATOR_WIDTH = 6;
     static TITLE_ICON_SIZE = 23.66;
-    static TITLE_ICON_PADDING = 4;
+    static TITLE_ICON_PADDING_LEFT = 4;
+    static TITLE_ICON_PADDING_RIGHT = 2;
 
     static EVENT_HOVER_START = "hoverStart";
     static EVENT_HOVER_END = "hoverEnd";
@@ -69,6 +70,12 @@ export default class GlOp extends Events
 
     /** @type {GlRect} */
     #icon = null;
+
+    /** @type {String} current icon */
+    #iconName = null;
+
+    /** @type {String} */
+    #baseIconName = null;
 
     /** @type {Boolean} */
     _needsUpdate = true;
@@ -785,21 +792,70 @@ export default class GlOp extends Events
      */
     setIcon(iconName)
     {
-        if (!this.#textWriter || !this.#glRectBg) return;
-        if (this.#icon) this.#icon = this.#icon.dispose();
-
-        this.#icon = this.#textWriter.createIconRect(iconName, {
-            "name": "icon",
-            "parent": this.#glRectBg,
-            "interactive": false
-        });
-        this.#icon.setSize(GlOp.TITLE_ICON_SIZE, GlOp.TITLE_ICON_SIZE);
-        const color = this.opUiAttribs.heatmapIntensity ? [1, 1, 1, 1] : this._OpNameSpaceColor || [0.8, 0.8, 0.8, 1];
-        this.#icon.setColor(color[0], color[1], color[2], 1);
-        this.#icon.visible = this.visible;
+        this.#baseIconName = iconName;
+        if (!this.#updateIcon()) return;
         this.updateSize();
         this.updatePosition();
         this.#glPatch.needsRedraw = true;
+    }
+
+    /** @returns {Number|null} highest-priority error level for the icon */
+    #getIconErrorLevel()
+    {
+        const errors = this.opUiAttribs.uierrors;
+        if (!errors) return null;
+
+        let level = null;
+        for (let i = 0; i < errors.length; i++)
+        {
+            if (errors[i].id != "notworking" && errors[i].level == Op.UI_ERRORLEVEL_ERROR) return Op.UI_ERRORLEVEL_ERROR;
+            if (errors[i].level == Op.UI_ERRORLEVEL_WARNING) level = Op.UI_ERRORLEVEL_WARNING;
+        }
+        return level;
+    }
+
+    /** @returns {Boolean} whether the rendered icon changed */
+    #updateIcon()
+    {
+        const errorLevel = this.#getIconErrorLevel();
+        const iconName = errorLevel === null ? this.#baseIconName : "alert-triangle";
+        if (iconName === this.#iconName) return false;
+        if (!this.#textWriter || !this.#glRectBg) return false;
+
+        if (this.#icon) this.#icon = this.#icon.dispose();
+        this.#icon = null;
+        this.#iconName = null;
+
+        if (iconName)
+        {
+            this.#icon = this.#textWriter.createIconRect(iconName, {
+                "name": "icon",
+                "parent": this.#glRectBg,
+                "interactive": false
+            });
+            this.#icon.setSize(GlOp.TITLE_ICON_SIZE, GlOp.TITLE_ICON_SIZE);
+            this.#updateIconColor();
+            this.#icon.visible = this.visible;
+        }
+
+        this.#iconName = iconName;
+        return true;
+    }
+
+    #updateIconColor()
+    {
+        if (!this.#icon) return;
+
+        const errorLevel = this.#getIconErrorLevel();
+        if (errorLevel !== null)
+        {
+            const color = errorLevel == Op.UI_ERRORLEVEL_ERROR ? gui.theme.colors_patch.opError : gui.theme.colors_patch.opErrorWarning;
+            this.#icon.setColorArray(color);
+            return;
+        }
+
+        const color = this.opUiAttribs.heatmapIntensity ? [1, 1, 1, 1] : this._OpNameSpaceColor || [0.8, 0.8, 0.8, 1];
+        this.#icon.setColor(color[0], color[1], color[2], 1);
     }
 
     /**
@@ -886,7 +942,8 @@ export default class GlOp extends Events
             if (this._glTitle.text != String(title)) this._glTitle.text = String(title);
         }
 
-        if (!this.#icon && namespace.isTeamOp(this._objName)) this.setIcon("users");
+        if (this.#baseIconName === null && namespace.isTeamOp(this._objName)) this.setIcon("users");
+        else this.#updateIcon();
 
         perf.finish();
         if (this.#op.isStacked) this.#updateStackTitle(false);
@@ -1384,6 +1441,8 @@ export default class GlOp extends Events
         if (!this.opUiAttribs.translate) return;
         if (!this.#visible) return;
 
+        if (this.#updateIcon()) this.updateSize();
+
         this.opUiAttribs.translate.x = this.opUiAttribs.translate.x || 1;
         this.opUiAttribs.translate.y = this.opUiAttribs.translate.y || 1;
         const z = this.getPosZ();
@@ -1423,11 +1482,12 @@ export default class GlOp extends Events
     {
         let w = 0;
         if (this.#titleStacks) w += this.#titleStacks.width;
-        if (this.#icon) w += this.#icon.w + GlOp.TITLE_ICON_PADDING;
+        if (this.#icon) w += this.#icon.w + GlOp.TITLE_ICON_PADDING_RIGHT;
         if (this.#titleExt) w += this.#titleExt.width + gluiconfig.OpTitlePaddingExtTitle;
         if (this._glTitle) w += this._glTitle.width;
 
-        w += gluiconfig.OpTitlePaddingLeftRight * 2.0;
+        const leftPadding = this.#icon && !this.#titleStacks ? GlOp.TITLE_ICON_PADDING_LEFT : gluiconfig.OpTitlePaddingLeftRight;
+        w += leftPadding + gluiconfig.OpTitlePaddingLeftRight;
 
         return w;
     }
@@ -1435,13 +1495,14 @@ export default class GlOp extends Events
     _getIconPosition()
     {
         if (this.#titleStacks) return gluiconfig.OpTitlePaddingLeftRight + this.#titleStacks.width;
+        if (this.#icon) return GlOp.TITLE_ICON_PADDING_LEFT;
         return gluiconfig.OpTitlePaddingLeftRight;
     }
 
     _getTitlePosition()
     {
         let x = this._getIconPosition();
-        if (this.#icon) x += this.#icon.w + GlOp.TITLE_ICON_PADDING;
+        if (this.#icon) x += this.#icon.w + GlOp.TITLE_ICON_PADDING_RIGHT;
         return x;
     }
 
@@ -1961,11 +2022,7 @@ export default class GlOp extends Events
     {
         if (!this.#glRectBg || !this._glTitle) return;
 
-        if (this.#icon)
-        {
-            const color = this.opUiAttribs.heatmapIntensity ? [1, 1, 1, 1] : this._OpNameSpaceColor || [0.8, 0.8, 0.8, 1];
-            this.#icon.setColor(color[0], color[1], color[2], 1);
-        }
+        this.#updateIconColor();
 
         if (this.opUiAttribs.heatmapIntensity)
         {
