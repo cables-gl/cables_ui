@@ -1385,7 +1385,7 @@ export default class ServerOps
 
         platform.talkerAPI.send(TalkerAPI.CMD_GET_OP_DEPENDENCY, apiParams, (err, res) =>
         {
-            gui.jobs().finish("load_dependency_" + dependencyName);
+            gui.jobs().finish("load_dependency_" + readableName);
 
             if (err)
             {
