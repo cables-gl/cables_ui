@@ -1037,7 +1037,6 @@ export default class Gui extends Events
             return this.rightPanelWidth + this.rendererWidth;
 
         return Math.max(this.rightPanelWidth, this.rendererWidth);
-
     }
 
     getLeftPanelsMaxWidth()
@@ -1058,15 +1057,6 @@ export default class Gui extends Events
         else return 0;
     }
 
-    // _switchCanvasSizeNormal()
-    // {
-    //     if (this.canvasManager.mode != this.canvasManager.CANVASMODE_NORMAL)
-    //         this.canvasManager.mode = this.canvasManager.CANVASMODE_NORMAL;
-
-    //     this.rendererWidth = this._oldCanvasWidth;
-    //     this.rendererHeight = this._oldCanvasHeight;
-    // }
-
     setCanvasPatchBg()
     {
         this.#oldCanvasWidth = this.rendererWidth;
@@ -1086,6 +1076,9 @@ export default class Gui extends Events
         else this.cycleCanvasSize(this.canvasManager.CANVASMODE_MAXIMIZED);
     }
 
+    /**
+     * @param {number} [mode]
+     */
     cycleCanvasSize(mode)
     {
 

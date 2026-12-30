@@ -46,7 +46,7 @@ opNames.getOpsForPortLink = (p) =>
         else if (p.type == Port.TYPE_NUMBER) return [defaultOps.defaultOpNames.number];
         else if (p.type == Port.TYPE_ARRAY) return [defaultOps.defaultOpNames.array, defaultOps.defaultOpNames.randomarray, defaultOps.defaultOpNames.StringToArray];
         else if (p.type == Port.TYPE_TRIGGER) return [defaultOps.defaultOpNames.sequence];
-        else if (p.type == Port.TYPE_OBJECT && p.uiAttribs.objType == "texture") return [defaultOps.defaultOpNames.defaultOpImage, defaultOps.defaultOpNames.textureGradient, defaultOps.defaultOpNames.textureNoise];
+        else if (p.type == Port.TYPE_OBJECT && p.uiAttribs.objType == "texture") return [defaultOps.defaultOpNames.defaultOpImage, defaultOps.defaultOpNames.textureGradient, defaultOps.defaultOpNames.textureColor, defaultOps.defaultOpNames.textureNoise];
         else if (p.type == Port.TYPE_OBJECT && p.uiAttribs.objType == "element") return [defaultOps.defaultOpNames.divElement];
         else if (p.type == Port.TYPE_OBJECT && p.uiAttribs.objType == "shader") return [defaultOps.defaultOpNames.customShader];
         else if (p.type == Port.TYPE_OBJECT && p.uiAttribs.objType == "shader") return [defaultOps.defaultOpNames.animInfo];

@@ -119,6 +119,7 @@ const defaultOpNames =
 
     "textureGradient": "Ops.Gl.GradientTexture_v2",
     "textureNoise": "Ops.Gl.Textures.NoiseTexture",
+    "textureColor": "Ops.Gl.Textures.ColorTexture",
 
     "rerouteNumber": "Ops.Ui.Routing.RouteNumber",
     "rerouteString": "Ops.Ui.Routing.RouteString",
