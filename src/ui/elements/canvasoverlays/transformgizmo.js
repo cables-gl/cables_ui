@@ -787,6 +787,7 @@ export default class Gizmo
     dragger(el)
     {
         let isDown = false;
+        let pointerLockFirstTime = false;
         const self = this;
         const incMode = 0;
 
@@ -854,6 +855,12 @@ export default class Gizmo
 
         const move = (e) =>
         {
+            if (pointerLockFirstTime)
+            {
+                pointerLockFirstTime = false;
+                return;
+            }
+
             if (CABLES.UI && this.#params) gui.savedState.setUnSaved("transformMove", this.#params.posX.op.getSubPatch());
 
             if (self._draggingPortY)
@@ -892,6 +899,7 @@ export default class Gizmo
         {
             if (document.pointerLockElement === el || document.mozPointerLockElement === el || document.webkitPointerLockElement === el)
             {
+                pointerLockFirstTime = true;
                 document.addEventListener("pointermove", move, false);
             }
             else
