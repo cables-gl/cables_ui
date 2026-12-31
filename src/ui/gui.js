@@ -1585,7 +1585,7 @@ export default class Gui extends Events
                 str += "<li class=\"divide\"></li>";
 
                 if (r)
-                    for (let i = 0; i < Math.min(5, r.length); i++)
+                    for (let i = 0; i < r.length; i++)
                     {
                         const url = platform.getCablesUrl() + "/edit/" + r[i].shortId;
                         str += "<li><a href=\"" + url + "\" class=\"mine\" target=\"_top\">Open Patch " + r[i].name + "</a></li>";

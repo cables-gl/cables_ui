@@ -12,10 +12,11 @@ export default class StandaloneExport
     {
         this._tab = tabs.addTab(new Tab("Export", { "icon": "download", "singleton": true, "padding": true }), true);
 
-        this._tab.html(getHandleBarHtml("tab_standaloneexport", {}));
+        this._tab.html(getHandleBarHtml("tab_standaloneexport"));
         this._tab.contentEle.querySelector("#exportHtml").addEventListener("click", () => { CmdPatch.export("html"); });
         this._tab.contentEle.querySelector("#exportPatch").addEventListener("click", () => { CmdPatch.export("patch"); });
         this._tab.contentEle.querySelector("#exportBuildablePatch").addEventListener("click", () => { CmdPatch.export("patch_buildable"); });
+        this._tab.contentEle.querySelector("#exportOgraf").addEventListener("click", () => { CmdPatch.export("ograf"); });
 
         editorSession.rememberOpenEditor(StandaloneExport.TABSESSION_NAME, StandaloneExport.TABSESSION_NAME, {}, true);
         this._tab.on(Tab.EVENT_CLOSE, () => { editorSession.remove(StandaloneExport.TABSESSION_NAME, StandaloneExport.TABSESSION_NAME); });
